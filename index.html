@@ -1,1924 +1,1908 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/> 
-    <title>Prompt and Speech Assistant</title>
-    <style>
-        /* Professional styling improvements */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: start;
-            height: 100%;
-            margin: 0;
-            padding: 20px;
-            background-color: #f8f9fa;
-            color: #333;
-            transition: background-color 0.3s, color 0.3s;
-            line-height: 1.6;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Academic prompt library and speech-to-text assistant for researchers and writers." />
+<title>Prompt &amp; Speech Assistant</title>
 
-        h1, h3 {
-            color: #2c3e50;
-            margin-bottom: 15px;
-            text-align: center;
-            font-weight: 600;
-        }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
-        h1 {
-            margin-top: 20px;
-            font-size: 2.2rem;
-            letter-spacing: -0.5px;
-        }
-        
-        h3 {
-            font-size: 1.3rem;
-            color: #34495e;
-        }
+<style>
+/* =========================================================
+   DESIGN TOKENS
+   ========================================================= */
+:root {
+  --bg: #f5f0e8;
+  --bg-grid: rgba(26, 26, 26, 0.04);
+  --surface: #ffffff;
+  --surface-2: #faf7f2;
+  --ink: #1a1a1a;
+  --ink-2: #2d2a26;
+  --muted: #6b6258;
+  --muted-2: #908578;
+  --line: rgba(26, 26, 26, 0.10);
+  --line-soft: rgba(26, 26, 26, 0.05);
+  --accent: #c2410c;
+  --accent-2: #9a2f06;
+  --accent-tint: rgba(194, 65, 12, 0.08);
+  --success: #15803d;
+  --danger: #b91c1c;
+  --warn: #b45309;
+  --shadow-sm: 0 1px 2px rgba(26,26,26,0.04);
+  --shadow-md: 0 4px 14px rgba(26,26,26,0.06), 0 1px 3px rgba(26,26,26,0.04);
+  --shadow-lg: 0 12px 32px rgba(26,26,26,0.08), 0 2px 6px rgba(26,26,26,0.04);
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --font-display: "Fraunces", "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-        button, select, input[type="checkbox"] {
-            padding: 10px 20px;
-            margin: 5px 5px 5px 0;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-            font-weight: 500;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+[data-theme="dark"] {
+  --bg: #1c1917;
+  --bg-grid: rgba(245, 240, 232, 0.04);
+  --surface: #292524;
+  --surface-2: #1f1c1a;
+  --ink: #f5f0e8;
+  --ink-2: #e7e0d3;
+  --muted: #a8a29e;
+  --muted-2: #78716c;
+  --line: rgba(245, 240, 232, 0.10);
+  --line-soft: rgba(245, 240, 232, 0.05);
+  --accent: #f97316;
+  --accent-2: #ea580c;
+  --accent-tint: rgba(249, 115, 22, 0.12);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 14px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,0.4), 0 2px 6px rgba(0,0,0,0.2);
+}
 
-        button {
-            background-color: #3498db;
-            color: white;
-        }
+/* =========================================================
+   RESET + BASE
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
+  transition: background-color var(--transition), color var(--transition);
+}
+body[dir="rtl"] { font-family: var(--font-body); }
 
-        button:hover {
-            background-color: #2980b9;
-            transform: translateY(-1px);
-            box-shadow: 0 3px 5px rgba(0,0,0,0.15);
-        }
-        
-        button:active {
-            transform: translateY(1px);
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-        }
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+}
 
-        select {
-            background-color: #fff;
-            border: 1px solid #ddd;
-            color: #333;
-            padding: 9px 15px;
-        }
-        
-        select:focus {
-            border-color: #3498db;
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.25);
-        }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 96;
+  color: var(--ink);
+}
+.brand .tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
 
-        #toggle-theme-btn {
-            position: fixed;
-            top: 15px;
-            right: 15px;
-            background-color: #555;
-            color: white;
-            padding: 8px 12px;
-            border-radius: 25px;
-            font-size: 0.85rem;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
-        }
-        
-        #quick-guide {
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        
-        #guide-content {
-            text-align: left;
-            border-left: 3px solid #3498db;
-            padding-left: 15px;
-        }
-        
-        #guide-content p {
-            margin: 8px 0;
-        }
-        
-        #guide-content kbd {
-            background-color: #f1f1f1;
-            border: 1px solid #ccc;
-            border-radius: 3px;
-            box-shadow: 0 1px 1px rgba(0,0,0,.2);
-            color: #333;
-            display: inline-block;
-            font-size: 0.85rem;
-            font-weight: 700;
-            line-height: 1;
-            padding: 3px 6px;
-            white-space: nowrap;
-        }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
 
-        /* Improved layout */
-        #two-column-layout {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 25px;
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            border-radius: 8px;
-            overflow: hidden;
-        }
+.icon-btn {
+  appearance: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+.icon-btn:hover { background: var(--surface-2); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        #left-column, #right-column {
-            flex: 1;
-            min-width: 300px;
-            max-width: calc(50% - 12.5px);
-            transition: all 0.3s ease;
-        }
-        
-        /* Card-like designs */
-        #promptContainer, #output, #timer, #settings-panel, #history-list li, .prompt-card {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            border-radius: 8px;
-            border: 1px solid rgba(0,0,0,0.05);
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-        
-        #promptContainer:hover, #output:hover {
-            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
-        }
-        
-        /* Controls styling */
-        #controls {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            margin: 0 0 15px 0;
-            gap: 8px;
-        }
-        
-        #controls button {
-            flex: 1;
-            min-width: 80px;
-            max-width: 150px;
-            padding: 10px 16px;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border-radius: 6px;
-        }
-        
-        /* Button variations */
-        #start-btn {
-            background-color: #27ae60;
-        }
-        #start-btn:hover {
-            background-color: #219653;
-        }
-        
-        #stop-btn {
-            background-color: #e74c3c;
-        }
-        #stop-btn:hover {
-            background-color: #c0392b;
-        }
-        
-        #pause-resume-btn {
-            background-color: #f39c12;
-        }
-        #pause-resume-btn:hover {
-            background-color: #d35400;
-        }
-        
-        #tts-btn {
-            background-color: #9b59b6;
-        }
-        #tts-btn:hover {
-            background-color: #8e44ad;
-        }
-        
-        /* Disabled state */
-        button:disabled {
-            background-color: #95a5a6;
-            cursor: not-allowed;
-            opacity: 0.7;
-            transform: none;
-            box-shadow: none;
-        }
+.guide-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 6px 0;
+}
+.guide-toggle:hover { color: var(--ink); }
+.guide-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
-        #output {
-            width: 100%;
-            height: 250px;
-            margin-top: 15px;
-            padding: 16px;
-            font-size: 16px;
-            line-height: 1.6;
-            overflow-y: auto;
-            background: white;
-            transition: background-color 0.3s, color 0.3s;
-            border: none;
-        }
+.guide-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+  display: none;
+}
+.guide-panel.open { display: block; }
+.guide-panel p { margin: 6px 0; font-size: 0.92rem; color: var(--muted); }
+.guide-panel strong { color: var(--ink); font-weight: 600; }
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--ink);
+}
 
-        #timer {
-            font-size: 1.1rem;
-            margin-top: 15px;
-            background: #f8f9fa;
-            padding: 12px;
-            border-radius: 8px;
-            transition: background-color 0.3s, color 0.3s;
-            text-align: center;
-            font-weight: 500;
-            color: #2c3e50;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        
-        #timer::before {
-            content: "⏱";
-            font-size: 1.2rem;
-        }
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+@media (max-width: 980px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
 
-        #status-indicator {
-            display: none;
-            color: #e74c3c;
-            font-weight: bold;
-            margin-top: 10px;
-            padding: 8px 12px;
-            background-color: rgba(231, 76, 60, 0.1);
-            border-radius: 20px;
-            text-align: center;
-            width: fit-content;
-            margin: 10px auto;
-        }
+/* =========================================================
+   PANELS
+   ========================================================= */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.panel-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.panel-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.panel-header .subtitle {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+.panel-body { padding: 20px 22px; }
 
-        #status-indicator.active {
-            display: block;
-            animation: pulse 1.5s infinite;
-        }
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+.btn {
+  appearance: none;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: var(--ink);
+  color: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.8; transform: scale(1.05); }
-        }
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
 
-        .popup {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            padding: 15px 25px;
-            background-color: rgba(0, 0, 0, 0.85);
-            color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            font-size: 1rem;
-            font-weight: 500;
-            opacity: 0;
-            animation: fadeInOut 2s forwards;
-            z-index: 1000;
-            text-align: center;
-        }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover:not(:disabled) { background: var(--accent-2); }
 
-        @keyframes fadeInOut {
-            0% { opacity: 0; transform: translate(-50%, -40%); }
-            15% { opacity: 1; transform: translate(-50%, -50%); }
-            85% { opacity: 1; transform: translate(-50%, -50%); }
-            100% { opacity: 0; transform: translate(-50%, -60%); }
-        }
+.btn-success { background: var(--success); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-warn { background: var(--warn); color: white; }
 
-        #word-count {
-            margin-top: 15px;
-            font-size: 0.95rem;
-            color: #7f8c8d;
-            text-align: right;
-            padding: 0 5px;
-        }
+.btn-sm { font-size: 0.8rem; padding: 6px 10px; gap: 5px; }
+.btn-xs { font-size: 0.75rem; padding: 4px 8px; gap: 4px; }
 
-        /* Prompt container styling */
-        #promptContainer {
-            background-color: #ffffff;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            height: calc(100% - 40px);
-            overflow-y: auto;
-            padding-bottom: 60px; /* Add extra padding at bottom for scrolling */
-        }
-        
-        #promptContainer h2 {
-            font-size: 1.5rem;
-            margin-top: 0;
-            margin-bottom: 20px;
-            text-align: center;
-            color: #2c3e50;
-            position: relative;
-            padding-bottom: 12px;
-        }
-        
-        #promptContainer h2::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 60px;
-            height: 3px;
-            background-color: #3498db;
-            border-radius: 3px;
-        }
-        
-        /* Favorite prompts styling */
-        #prompt-categories {
-            margin-bottom: 20px;
-        }
-        
-        #category-select {
-            width: 100%;
-            padding: 10px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-        }
-        
-        .prompt-list {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        
-        .prompt-card {
-            background-color: #f9f9f9;
-            padding: 15px;
-            padding-top: 40px; /* Space for the copy button */
-            border-radius: 8px;
-            position: relative;
-            transition: all 0.2s ease;
-            margin-bottom: 20px;
-            border-left: 4px solid #3498db;
-        }
-        
-        .prompt-card:hover {
-            background-color: #f0f0f0;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-        }
-        
-        .prompt-title {
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #2c3e50;
-            font-size: 1.1rem;
-            border-bottom: 1px solid #e0e0e0;
-            padding-bottom: 8px;
-        }
-        
-        .prompt-title {
-            font-weight: 600;
-            margin-bottom: 10px;
-            color: #2c3e50;
-            font-size: 1.1rem;
-        }
-        
-        .prompt-content {
-            font-size: 0.95rem;
-            color: #555;
-            margin-bottom: 15px;
-            line-height: 1.4;
-        }
-        
-        .prompt-actions {
-            display: flex;
-            gap: 8px;
-        }
-        
-        .copy-btn {
-            background-color: #3498db;
-            color: white;
-            padding: 8px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            border: none;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-weight: 600;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            transition: all 0.2s ease;
-        }
-        
-        .copy-btn:hover {
-            background-color: #2980b9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-        }
-        
-        .copy-btn:active {
-            transform: translateY(0);
-        }
-        
-        /* Academic prompts styling */
-        .prompt-content {
-            font-size: 0.95rem;
-            color: #555;
-            margin-bottom: 15px;
-            line-height: 1.5;
-            max-height: 120px;
-            overflow: hidden;
-            position: relative;
-        }
-        
-        .prompt-content::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 40px;
-            background: linear-gradient(transparent, #f9f9f9);
-        }
-        
-        .dark-mode .prompt-content::after {
-            background: linear-gradient(transparent, #4a5568);
-        }
-        
-        .edit-btn {
-            background-color: #f39c12;
-            color: white;
-        }
-        
-        .delete-btn {
-            background-color: #e74c3c;
-            color: white;
-        }
-        
-        .copy-btn:hover {
-            opacity: 0.9;
-        }
-        
-        /* Add new prompt form */
-        #add-prompt-form {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-        }
-        
-        #add-prompt-form input,
-        #add-prompt-form textarea,
-        #add-prompt-form select {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-family: inherit;
-        }
-        
-        #add-prompt-form textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-        
-        #add-prompt-form button {
-            background-color: #27ae60;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            margin-top: 10px;
-        }
-        
-        #add-prompt-form button:hover {
-            background-color: #219653;
-        }
-        
-        /* Add category section */
-        #add-category-section {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #eee;
-        }
-        
-        #add-category-form {
-            display: flex;
-            gap: 10px;
-        }
-        
-        #add-category-form input {
-            flex-grow: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        
-        #add-category-form button {
-            background-color: #9b59b6;
-            color: white;
-        }
+/* =========================================================
+   FORMS
+   ========================================================= */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.field label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+input[type="text"], input[type="search"], textarea, select {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  width: 100%;
+  transition: var(--transition);
+}
+textarea { font-family: var(--font-body); resize: vertical; min-height: 90px; }
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--ink);
+  margin: 6px 0;
+  cursor: pointer;
+}
+.checkbox-row input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
 
-        #settings-panel, #history {
-            padding: 16px;
-            background: white;
-            margin-top: 20px;
-            border-radius: 8px;
-        }
-        
-        #settings-panel h3, #history h3 {
-            margin-top: 0;
-            margin-bottom: 16px;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            font-size: 1.2rem;
-        }
-        
-        #settings-panel h3::before {
-            content: "⚙️";
-            margin-right: 8px;
-            font-size: 1.2rem;
-        }
-        
-        #history h3::before {
-            content: "📜";
-            margin-right: 8px;
-            font-size: 1.2rem;
-        }
+/* =========================================================
+   LEFT PANEL — PROMPTS
+   ========================================================= */
+.prompt-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 22px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 16px;
+}
+.prompt-toolbar input[type="search"] { flex: 1; min-width: 0; }
 
-        #history-list {
-            list-style-type: none;
-            padding: 0;
-            max-height: 300px;
-            overflow-y: auto;
-            margin-top: 15px;
-        }
+.prompt-list { display: flex; flex-direction: column; gap: 12px; }
 
-        #history-list li {
-            margin-bottom: 10px;
-            background: #f8f9fa;
-            padding: 12px;
-            position: relative;
-            font-size: 0.95rem;
-            line-height: 1.5;
-            transition: all 0.2s;
-        }
-        
-        #history-list li:hover {
-            background: #f1f1f1;
-        }
+.prompt-card {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  position: relative;
+  transition: var(--transition);
+}
+.prompt-card:hover { box-shadow: var(--shadow-md); border-left-color: var(--accent-2); }
+.prompt-card .pc-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 110px 6px 0;
+  line-height: 1.3;
+}
+.prompt-card .pc-content {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-height: 92px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 10px;
+}
+.prompt-card .pc-content.expanded { max-height: none; }
+.prompt-card .pc-content:not(.expanded)::after {
+  content: "";
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 30px;
+  background: linear-gradient(transparent, var(--surface-2));
+  pointer-events: none;
+}
+.prompt-card .pc-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.prompt-card .pc-copy {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+body[dir="rtl"] .prompt-card { border-left: 1px solid var(--line); border-right: 3px solid var(--accent); }
+body[dir="rtl"] .prompt-card .pc-copy { right: auto; left: 12px; }
+body[dir="rtl"] .prompt-card .pc-title { margin: 0 0 6px 110px; }
 
-        #history-list li button {
-            margin: 5px 2px;
-            padding: 6px 12px;
-            font-size: 0.8rem;
-            background-color: transparent;
-            color: #3498db;
-            border: 1px solid #3498db;
-            box-shadow: none;
-        }
-        
-        #history-list li button:hover {
-            background-color: #3498db;
-            color: white;
-        }
-        
-        #history-list li button:last-child {
-            color: #e74c3c;
-            border-color: #e74c3c;
-        }
-        
-        #history-list li button:last-child:hover {
-            background-color: #e74c3c;
-            color: white;
-        }
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+  font-style: italic;
+  font-size: 0.9rem;
+}
 
-        #history-search {
-            width: 70%;
-            padding: 10px 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            background-color: #f8f9fa;
-            transition: all 0.3s;
-        }
-        
-        #history-search:focus {
-            outline: none;
-            border-color: #3498db;
-            background-color: white;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
-        }
-        
-        #clear-history-btn {
-            background-color: #e74c3c;
-            color: white;
-            padding: 8px 15px;
-            font-size: 0.9rem;
-        }
-        
-        /* Settings styling */
-        #settings-panel label {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-            font-size: 0.95rem;
-            cursor: pointer;
-        }
-        
-        #settings-panel input[type="checkbox"] {
-            margin-right: 10px;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
-        
-        #language-select {
-            padding: 8px 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            background-color: #f8f9fa;
-            margin-bottom: 15px;
-            width: 100%;
-            max-width: 200px;
-        }
+.add-prompt-form {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+}
+.add-prompt-form h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.05rem;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
 
-        /* Dark mode improvements */
-        .dark-mode {
-            background: #1a202c;
-            color: #e2e8f0;
-        }
+/* =========================================================
+   RIGHT PANEL — SPEECH
+   ========================================================= */
+.controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0 22px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 16px;
+}
+.controls .btn { flex: 1 1 80px; min-width: 80px; }
 
-        .dark-mode h1, 
-        .dark-mode h3, 
-        .dark-mode p, 
-        .dark-mode label {
-            color: #e2e8f0;
-        }
-        
-        .dark-mode #promptContainer h2,
-        .dark-mode #promptContainer label {
-            color: #e2e8f0;
-        }
-        
-        .dark-mode #promptContainer h2::after {
-            background-color: #3498db;
-        }
+.output-area {
+  width: 100%;
+  min-height: 220px;
+  max-height: 380px;
+  padding: 16px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-y: auto;
+  color: var(--ink);
+  white-space: pre-wrap;
+  transition: var(--transition);
+}
+.output-area:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.output-area:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted-2);
+  font-style: italic;
+  pointer-events: none;
+}
 
-        .dark-mode #output,
-        .dark-mode #promptContainer,
-        .dark-mode #settings-panel,
-        .dark-mode #history {
-            background: #2d3748;
-            color: #e2e8f0;
-            border-color: #4a5568;
-        }
-        
-        .dark-mode .prompt-card {
-            background-color: #4a5568;
-        }
-        
-        .dark-mode .prompt-title {
-            color: #e2e8f0;
-        }
-        
-        .dark-mode .prompt-content {
-            color: #cbd5e0;
-        }
-        
-        .dark-mode #add-prompt-form input,
-        .dark-mode #add-prompt-form textarea,
-        .dark-mode #add-prompt-form select,
-        .dark-mode #add-category-form input,
-        .dark-mode #promptContainer select,
-        .dark-mode #history-search,
-        .dark-mode #language-select {
-            background-color: #4a5568;
-            color: #e2e8f0;
-            border-color: #2d3748;
-        }
-        
-        .dark-mode #add-prompt-form input::placeholder,
-        .dark-mode #add-prompt-form textarea::placeholder,
-        .dark-mode #add-category-form input::placeholder,
-        .dark-mode #history-search::placeholder {
-            color: #a0aec0;
-        }
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+.timer i { color: var(--muted); }
 
-        .dark-mode #timer {
-            background: #2d3748;
-            color: #e2e8f0;
-        }
-        
-        .dark-mode #word-count {
-            color: #a0aec0;
-        }
+.status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 500;
+  width: fit-content;
+}
+.status.active { display: inline-flex; }
+.status .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
 
-        .dark-mode #history-list li {
-            background: #4a5568;
-            color: #e2e8f0;
-            border-color: #2d3748;
-        }
-        
-        .dark-mode #history-list li:hover {
-            background: #3a4257;
-        }
-        
-        .dark-mode #history-list li button {
-            background-color: transparent;
-            color: #63b3ed;
-            border-color: #63b3ed;
-        }
-        
-        .dark-mode #history-list li button:hover {
-            background-color: #4299e1;
-            color: #e2e8f0;
-        }
-        
-        .dark-mode #history-list li button:last-child {
-            color: #fc8181;
-            border-color: #fc8181;
-        }
-        
-        .dark-mode #history-list li button:last-child:hover {
-            background-color: #f56565;
-            color: #e2e8f0;
-        }
-        
-        .dark-mode #toggle-theme-btn {
-            background-color: #718096;
-        }
+/* Settings */
+.settings-section {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+}
+.settings-section h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.05rem;
+  margin: 0 0 14px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 520px) { .settings-grid { grid-template-columns: 1fr; } }
 
-        .dark-mode .popup {
-            background-color: rgba(255, 255, 255, 0.15);
-            color: #e2e8f0;
-        }
-        
-        .dark-mode #guide-content {
-            border-left-color: #4299e1;
-        }
-        
-        .dark-mode #guide-content kbd {
-            background-color: #4a5568;
-            border-color: #2d3748;
-            color: #e2e8f0;
-            box-shadow: 0 1px 1px rgba(0,0,0,.4);
-        }
-        
-        /* Animation for theme transition */
-        body, #output, #promptContainer, #settings-panel, #history, 
-        #timer, .dark-mode #output, .dark-mode #promptContainer, 
-        .dark-mode #settings-panel, .dark-mode #history, .dark-mode #timer {
-            transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
-        }
-        
-        /* Adjust for mobile */
-        @media (max-width: 768px) {
-            #left-column, #right-column {
-                max-width: 100%;
-            }
-            
-            h1 {
-                font-size: 1.8rem;
-            }
-            
-            #controls button {
-                font-size: 0.85rem;
-                padding: 8px 12px;
-            }
-        }
-    </style>
+/* Send to Claude */
+.stc-section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+.stc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+.stc-header h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.05rem;
+  margin: 0;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stc-body { display: none; }
+.stc-body.open { display: block; }
+.stc-preview {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  max-height: 180px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  color: var(--ink-2);
+}
+.stc-preview:empty::before {
+  content: "Nothing to send yet — record or type a transcript first.";
+  color: var(--muted-2);
+  font-style: italic;
+}
+.stc-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  margin-left: 8px;
+}
+.stc-meta.warn { color: var(--warn); font-weight: 600; }
+.stc-meta.over  { color: var(--danger); font-weight: 600; }
+.stc-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 10px 0 12px;
+  line-height: 1.5;
+  background: var(--surface-2);
+  border-left: 3px solid var(--muted-2);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+}
+.stc-hint strong { color: var(--ink); font-weight: 600; }
+body[dir="rtl"] .stc-hint { border-left: none; border-right: 3px solid var(--muted-2); }
+
+/* History */
+.history-section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+.history-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.history-toolbar input { flex: 1; }
+.history-list { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
+.history-item {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.history-item .hi-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.03em;
+}
+.history-item .hi-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+/* =========================================================
+   TOAST / POPUP
+   ========================================================= */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: toastIn 220ms ease, toastOut 220ms ease 2.6s forwards;
+  max-width: 90vw;
+}
+.toast.error { background: var(--danger); color: white; }
+.toast.success { background: var(--success); color: white; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; border: 2px solid var(--surface); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
 </head>
+
 <body>
-    <!-- Include jsPDF from CDN for PDF generation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    
-    <!-- Add Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- THEME TOGGLE BUTTON -->
-    <button id="toggle-theme-btn"><i class="fas fa-moon"></i></button>
+<div class="page">
 
-    <h1 id="main-heading">Prompt & Speech Assistant</h1>
-    
-    <!-- Quick guide -->
-    <div id="quick-guide">
-        <span id="toggle-guide" style="cursor:pointer; text-decoration:underline; color:#3498db; font-size:0.9rem;">How to use</span>
-        <div id="guide-content" style="display:none; margin-top:10px; padding:15px; background:#f8f9fa; border-radius:8px; max-width:800px; font-size:0.95rem;">
-            <p><strong>Left Panel:</strong> Access your favorite prompts, organize them by categories, and copy with one click.</p>
-            <p><strong>Right Panel:</strong> Convert your speech to text in real-time, edit, and save the results.</p>
-            <p><strong>Keyboard Shortcuts:</strong> 
-                <kbd>Ctrl+B</kbd> Start/Stop Recording | 
-                <kbd>Ctrl+P</kbd> Pause/Resume | 
-                <kbd>Ctrl+S</kbd> Save Text
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>Prompt &amp; Speech Assistant</h1>
+      <span class="tag">v2.0</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="export-btn" class="icon-btn" title="Export prompts (JSON)" aria-label="Export prompts">
+        <i class="fas fa-file-export" aria-hidden="true"></i>
+      </button>
+      <button id="import-btn" class="icon-btn" title="Import prompts (JSON)" aria-label="Import prompts">
+        <i class="fas fa-file-import" aria-hidden="true"></i>
+      </button>
+      <input type="file" id="import-file" accept="application/json" hidden />
+      <button id="toggle-theme-btn" class="icon-btn" title="Toggle theme" aria-label="Toggle dark mode">
+        <i class="fas fa-moon" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- QUICK GUIDE -->
+  <button class="guide-toggle" id="toggle-guide" aria-expanded="false" aria-controls="guide-panel">How to use</button>
+  <div class="guide-panel" id="guide-panel" role="region" aria-label="Quick guide">
+    <p><strong>Left panel.</strong> Copy ready-made academic prompts or add your own. Search, edit, export as JSON.</p>
+    <p><strong>Right panel.</strong> Convert speech to text in 12 languages, edit the result inline, save as TXT or PDF, replay via text-to-speech.</p>
+    <p><strong>Voice commands.</strong> Prefix with the word <em>command</em>: say <em>"command stop"</em>, <em>"command pause"</em>, <em>"command clear"</em>, <em>"command save"</em>.</p>
+    <p><strong>Shortcuts.</strong> <kbd>Ctrl</kbd>+<kbd>B</kbd> start/stop · <kbd>Ctrl</kbd>+<kbd>P</kbd> pause/resume · <kbd>Ctrl</kbd>+<kbd>S</kbd> save · <kbd>Ctrl</kbd>+<kbd>D</kbd> toggle theme</p>
+  </div>
+
+  <!-- MAIN GRID -->
+  <main class="grid">
+
+    <!-- LEFT: PROMPTS -->
+    <section class="panel" aria-label="Academic prompts library">
+      <header class="panel-header">
+        <div>
+          <h2>Academic Prompts</h2>
+          <p class="subtitle">One-click clipboard copy.</p>
+        </div>
+        <span class="tag" id="prompt-count" style="font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: 3px 8px; border-radius: 999px;">0 prompts</span>
+      </header>
+
+      <div class="prompt-toolbar">
+        <input type="search" id="prompt-search" placeholder="Search prompts…" aria-label="Search prompts" />
+      </div>
+
+      <div class="panel-body">
+        <div class="prompt-list" id="prompt-list" role="list"></div>
+
+        <div class="add-prompt-form" id="add-prompt-form">
+          <h3>Add a prompt</h3>
+          <div class="field">
+            <label for="prompt-title-input">Title</label>
+            <input type="text" id="prompt-title-input" placeholder="e.g. Harvard reference checker" maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="prompt-content-input">Content</label>
+            <textarea id="prompt-content-input" placeholder="Paste or type your prompt template…" maxlength="5000"></textarea>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="save-prompt-btn" class="btn btn-success">
+              <i class="fas fa-save" aria-hidden="true"></i> Save prompt
+            </button>
+            <button id="cancel-edit-btn" class="btn btn-ghost" style="display:none;">
+              <i class="fas fa-times" aria-hidden="true"></i> Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: SPEECH -->
+    <section class="panel" aria-label="Speech to text">
+      <header class="panel-header">
+        <div>
+          <h2>Speech to Text</h2>
+          <p class="subtitle">Web Speech API · 12 languages.</p>
+        </div>
+        <div class="status" id="status-indicator" role="status" aria-live="polite">
+          <span class="dot"></span><span id="status-text">Recording</span>
+        </div>
+      </header>
+
+      <div class="controls">
+        <button id="start-btn" class="btn btn-accent" aria-label="Start recording">
+          <i class="fas fa-microphone" aria-hidden="true"></i> Start
+        </button>
+        <button id="stop-btn" class="btn btn-danger" disabled aria-label="Stop recording">
+          <i class="fas fa-stop" aria-hidden="true"></i> Stop
+        </button>
+        <button id="pause-resume-btn" class="btn btn-warn" disabled aria-label="Pause recording">
+          <i class="fas fa-pause" aria-hidden="true"></i> Pause
+        </button>
+        <button id="clear-output-btn" class="btn btn-ghost" aria-label="Clear transcript">
+          <i class="fas fa-eraser" aria-hidden="true"></i> Clear
+        </button>
+      </div>
+
+      <div class="panel-body">
+        <div
+          id="output"
+          class="output-area"
+          contenteditable="true"
+          spellcheck="true"
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Transcribed text"
+          data-placeholder="Transcribed text appears here. You can also type or edit freely…"
+        ></div>
+
+        <div class="meta-row">
+          <span class="timer" id="timer">
+            <i class="fas fa-clock" aria-hidden="true"></i>
+            <span id="timer-text">00:00:00</span>
+          </span>
+          <span id="word-count">0 words · 0 chars · ~0 min read</span>
+        </div>
+
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px;">
+          <button id="save-btn" class="btn btn-ghost btn-sm">
+            <i class="fas fa-file-alt" aria-hidden="true"></i> Save as TXT
+          </button>
+          <button id="pdf-btn" class="btn btn-ghost btn-sm">
+            <i class="fas fa-file-pdf" aria-hidden="true"></i> Save as PDF
+          </button>
+          <button id="copy-output-btn" class="btn btn-ghost btn-sm">
+            <i class="fas fa-copy" aria-hidden="true"></i> Copy
+          </button>
+          <button id="tts-btn" class="btn btn-ghost btn-sm">
+            <i class="fas fa-volume-up" aria-hidden="true"></i> Play
+          </button>
+          <button id="tts-stop-btn" class="btn btn-ghost btn-sm" disabled>
+            <i class="fas fa-volume-mute" aria-hidden="true"></i> Stop audio
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <h3><i class="fas fa-sliders-h" aria-hidden="true"></i> Settings</h3>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="language-select">Recognition language</label>
+              <select id="language-select">
+                <option value="en-GB">English (UK)</option>
+                <option value="en-US">English (US)</option>
+                <option value="ar-SA">العربية (Arabic)</option>
+                <option value="fr-FR">Français</option>
+                <option value="de-DE">Deutsch</option>
+                <option value="es-ES">Español</option>
+                <option value="it-IT">Italiano</option>
+                <option value="pt-BR">Português (BR)</option>
+                <option value="zh-CN">中文 (简体)</option>
+                <option value="ja-JP">日本語</option>
+                <option value="ko-KR">한국어</option>
+                <option value="hi-IN">हिन्दी</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tts-voice-select">TTS voice</label>
+              <select id="tts-voice-select"><option>System default</option></select>
+            </div>
+            <div class="field">
+              <label for="tts-rate">TTS rate: <span id="tts-rate-val">1.0×</span></label>
+              <input type="range" id="tts-rate" min="0.5" max="2" step="0.1" value="1" />
+            </div>
+            <div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="interim-checkbox" /> Show interim results
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="continuous-checkbox" checked /> Continuous recognition
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="autopunctuate-checkbox" checked /> Auto-capitalise sentences
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="voice-commands-checkbox" /> Enable voice commands
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="stc-section" id="stc-section">
+          <div class="stc-header">
+            <h3><i class="fas fa-paper-plane" aria-hidden="true"></i> Send to Claude</h3>
+            <button id="stc-toggle" class="btn btn-ghost btn-xs" aria-expanded="false" aria-controls="stc-body">
+              <i class="fas fa-chevron-down" aria-hidden="true"></i> <span>Open</span>
+            </button>
+          </div>
+          <div class="stc-body" id="stc-body">
+            <div class="field">
+              <label for="stc-prompt-select">Combine with prompt</label>
+              <select id="stc-prompt-select">
+                <option value="">— No prompt, transcript only —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Preview <span id="stc-charcount" class="stc-meta">0 / 14,000 chars</span></label>
+              <div class="stc-preview" id="stc-preview" aria-live="polite"></div>
+            </div>
+            <p class="stc-hint">
+              <strong>Open in Claude</strong> uses the <code>claude://</code> deep link. It opens Claude Desktop (macOS/Windows) or the Claude mobile app if installed. Otherwise the button does nothing visible — so the combined text is <strong>always copied to your clipboard</strong> as a safety net.
             </p>
-        </div>
-    </div>
-
-    <!-- TWO-COLUMN LAYOUT -->
-    <div id="two-column-layout">
-
-        <!-- LEFT COLUMN: Favorite Prompts -->
-        <div id="left-column">
-            <div id="promptContainer">
-                <h2>Academic Writing Prompts</h2>
-
-                <!-- Simplified without category selector since we're focusing only on writing -->
-                <div style="text-align: center; margin-bottom: 20px;">
-                    <p style="font-style: italic; color: #666;">Copy these ready-to-use academic writing prompts with one click!</p>
-                </div>
-
-                <!-- Prompt list - will be populated by JavaScript -->
-                <div class="prompt-list" id="prompt-list">
-                    <!-- Prompts will be inserted here -->
-                </div>
-                
-                <!-- Add new prompt form -->
-                <div id="add-prompt-form">
-                    <h3><i class="fas fa-plus-circle"></i> Add Your Own Academic Prompt</h3>
-                    <input type="text" id="prompt-title" placeholder="Title (e.g. 'APA Citation Guide')" />
-                    <textarea id="prompt-content" placeholder="Enter your academic writing prompt here..."></textarea>
-                    <input type="hidden" id="prompt-category" value="writing" />
-                    <button id="save-prompt-btn"><i class="fas fa-save"></i> Save Prompt</button>
-                </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button id="stc-open-btn" class="btn btn-accent btn-sm">
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i> Open in Claude
+              </button>
+              <button id="stc-copy-btn" class="btn btn-ghost btn-sm">
+                <i class="fas fa-copy" aria-hidden="true"></i> Copy combined
+              </button>
             </div>
+          </div>
         </div>
 
-        <!-- RIGHT COLUMN: Enhanced Speech to Text Converter -->
-        <div id="right-column">
-            <!-- Controls with icons -->
-            <div id="controls">
-                <button id="start-btn"><i class="fas fa-microphone"></i> Start</button>
-                <button id="stop-btn" disabled><i class="fas fa-stop"></i> Stop</button>
-                <button id="pause-resume-btn"><i class="fas fa-pause"></i> Pause</button>
-                <button id="save-btn"><i class="fas fa-download"></i> Save</button>
-                <button id="pdf-btn"><i class="fas fa-file-pdf"></i> PDF</button>
-                <button id="tts-btn"><i class="fas fa-volume-up"></i> Play</button>
-            </div>
-
-            <!-- Output area -->
-            <div id="output" contenteditable="true" spellcheck="true"></div>
-            <div id="timer">00:00:00</div>
-            <div id="status-indicator">●  Recording</div>
-            <div id="word-count">Words: 0</div>
-
-            <!-- Settings panel -->
-            <div id="settings-panel">
-                <h3>Settings</h3>
-                <div>
-                    <label for="language-select">Recognition Language:</label>
-                    <select id="language-select">
-                        <option value="en-US">English (US)</option>
-                        <option value="en-GB">English (UK)</option>
-                        <option value="fr-FR">French (FR)</option>
-                        <option value="de-DE">German (DE)</option>
-                        <option value="es-ES">Spanish (ES)</option>
-                        <option value="it-IT">Italian (IT)</option>
-                        <option value="pt-BR">Portuguese (BR)</option>
-                        <option value="zh-CN">Chinese (Simplified)</option>
-                        <option value="ja-JP">Japanese (JP)</option>
-                        <option value="ko-KR">Korean (KR)</option>
-                        <option value="hi-IN">Hindi (IN)</option>
-                        <option value="ar-SA">Arabic (SA)</option>
-                    </select>
-                </div>
-                
-                <div style="margin-top: 15px;">
-                    <label><input type="checkbox" id="interim-checkbox" /> Show interim results</label>
-                    <label><input type="checkbox" id="continuous-checkbox" checked/> Continuous recognition</label>
-                    <label><input type="checkbox" id="auto-punctuate" checked/> Auto-punctuation</label>
-                </div>
-            </div>
-
-            <!-- History -->
-            <div id="history">
-                <h3>Transcription History</h3>
-                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                    <input type="text" id="history-search" placeholder="Search history..." />
-                    <button id="clear-history-btn"><i class="fas fa-trash-alt"></i> Clear</button>
-                </div>
-                <ul id="history-list"></ul>
-            </div>
+        <div class="history-section">
+          <h3><i class="fas fa-history" aria-hidden="true"></i> Transcription history</h3>
+          <div class="history-toolbar">
+            <input type="search" id="history-search" placeholder="Search history…" aria-label="Search history" />
+            <button id="clear-history-btn" class="btn btn-ghost btn-sm">
+              <i class="fas fa-trash-alt" aria-hidden="true"></i> Clear all
+            </button>
+          </div>
+          <ul class="history-list" id="history-list" role="list"></ul>
         </div>
-    </div>
 
-    <!-- =============== SCRIPTS =============== -->
-    <script>
-    /************* STORAGE HANDLING WITH FALLBACK MECHANISM *************/
-    // Create a fallback storage when localStorage isn't available
-    const storageHandler = {
-        // In-memory fallback storage
-        memoryStorage: {
-            data: {},
-            getItem(key) {
-                return this.data[key] || null;
-            },
-            setItem(key, value) {
-                this.data[key] = value;
-            },
-            removeItem(key) {
-                delete this.data[key];
-            }
-        },
-        
-        // Flag to track if localStorage is available
-        hasLocalStorage: false,
-        
-        // Test localStorage availability
-        init() {
-            try {
-                window.localStorage.setItem('storage_test', 'test');
-                window.localStorage.removeItem('storage_test');
-                this.hasLocalStorage = true;
-            } catch (e) {
-                this.hasLocalStorage = false;
-                // Show a notification that data won't persist
-                setTimeout(() => {
-                    showPopup('Storage unavailable: Your prompts and settings won\'t be saved when you leave the page', 4000);
-                }, 1000);
-                console.log('localStorage is not available. Using in-memory storage instead.');
-            }
-        },
-        
-        // Get from storage with fallback
-        getItem(key) {
-            if (this.hasLocalStorage) {
-                try {
-                    return localStorage.getItem(key);
-                } catch (e) {
-                    console.log('Error accessing localStorage:', e);
-                    return this.memoryStorage.getItem(key);
-                }
-            }
-            return this.memoryStorage.getItem(key);
-        },
-        
-        // Set to storage with fallback
-        setItem(key, value) {
-            if (this.hasLocalStorage) {
-                try {
-                    localStorage.setItem(key, value);
-                } catch (e) {
-                    console.log('Error writing to localStorage:', e);
-                    this.memoryStorage.setItem(key, value);
-                }
-            } else {
-                this.memoryStorage.setItem(key, value);
-            }
-        },
-        
-        // Remove from storage with fallback
-        removeItem(key) {
-            if (this.hasLocalStorage) {
-                try {
-                    localStorage.removeItem(key);
-                } catch (e) {
-                    console.log('Error removing from localStorage:', e);
-                    this.memoryStorage.removeItem(key);
-                }
-            } else {
-                this.memoryStorage.removeItem(key);
-            }
-        }
-    };
-    
-    // Initialize storage handler
-    storageHandler.init();
-    
-    // Academic writing prompts (standardized to all use "academic text")
-    const defaultPrompts = [
-        {
-            id: 'paraphrase',
-            title: 'Paraphrase Text',
-            content: 'Before you begin the following task, ask exactly three clarifying questions which focus on scope, constraints, and success criteria. For each question, provide 3–5 predefined answer choices. Present them in this format: 1) [Question] A) … B) … C) …. Then, wait for my reply and accept shorthand codes such as B, C, A, where the first letter is the answer for question 1, second latter is the answer for question 2, and third letter is the answer for question 3. Do not start the task until I select answers. After I reply, complete the task with a concise, structured output that includes: • Assumptions you used: •  Tasks’ solution: • Next steps or options: Your Task is :',
-            category: 'writing',
-            permanent: true
-        },
-        {
-            id: 'enhance',
-            title: 'Enhance Academic Writing',
-            content: 'Enhance the following academic text by improving vocabulary, sentence structure, and scholarly tone. Make it more sophisticated, precise, and academically rigorous without changing the core meaning:',
-            category: 'writing',
-            permanent: true
-        },
-        {
-            id: 'grammar',
-            title: 'Fix Grammar & Style',
-            content: 'Correct the following academic text, fixing all grammatical errors, improving awkward phrasing, ensuring proper academic style, and maintaining consistency in tense and voice. Explain the major corrections made:',
-            category: 'writing',
-            permanent: true
-        }
-    ];
-    
-    // Initialize user's prompts with defaults (using storage wrapper)
-    let userPrompts = JSON.parse(storageHandler.getItem('userPrompts')) || [...defaultPrompts];
-    // For this version, we're focusing only on writing prompts
-    let userCategories = ['writing'];
-    
-    // Initialize the category dropdown
-    function initCategoryDropdown() {
-        const categorySelect = document.getElementById('category-select');
-        const promptCategorySelect = document.getElementById('prompt-category');
-        
-        // Clear existing options (except the "All Prompts" option for the filter dropdown)
-        while (categorySelect && categorySelect.options.length > 1) {
-            categorySelect.remove(1);
-        }
-        
-        while (promptCategorySelect && promptCategorySelect.options.length > 0) {
-            promptCategorySelect.remove(0);
-        }
-        
-        // Add user categories to both dropdowns
-        userCategories.forEach(category => {
-            // Add to filter dropdown
-            if (categorySelect) {
-                const filterOption = document.createElement('option');
-                filterOption.value = category;
-                filterOption.textContent = category.charAt(0).toUpperCase() + category.slice(1);
-                categorySelect.appendChild(filterOption);
-            }
-            
-            // Add to new prompt form dropdown
-            if (promptCategorySelect) {
-                const formOption = document.createElement('option');
-                formOption.value = category;
-                formOption.textContent = category.charAt(0).toUpperCase() + category.slice(1);
-                promptCategorySelect.appendChild(formOption);
-            }
-        });
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+/* =========================================================
+   STORAGE — graceful fallback when localStorage is blocked
+   (e.g. inside sandboxed iframes such as Claude artifacts).
+   ========================================================= */
+const Store = (() => {
+  const mem = {};
+  let useLocal = false;
+  try {
+    const k = "__probe__";
+    window.localStorage.setItem(k, "1");
+    window.localStorage.removeItem(k);
+    useLocal = true;
+  } catch (_) {
+    useLocal = false;
+  }
+  return {
+    available: () => useLocal,
+    get(key, fallback = null) {
+      try {
+        const raw = useLocal ? localStorage.getItem(key) : mem[key];
+        return raw == null ? fallback : JSON.parse(raw);
+      } catch (_) { return fallback; }
+    },
+    set(key, value) {
+      const raw = JSON.stringify(value);
+      try { useLocal ? localStorage.setItem(key, raw) : (mem[key] = raw); }
+      catch (_) { mem[key] = raw; }
+    },
+    del(key) {
+      try { useLocal ? localStorage.removeItem(key) : delete mem[key]; }
+      catch (_) { delete mem[key]; }
     }
-    
-    // Render prompts based on selected category
-    function renderPrompts(category = 'all') {
-        const promptList = document.getElementById('prompt-list');
-        if (!promptList) return;
-        
-        promptList.innerHTML = '';
-        
-        const filteredPrompts = category === 'all' 
-            ? userPrompts 
-            : userPrompts.filter(prompt => prompt.category === category);
-        
-        if (filteredPrompts.length === 0) {
-            promptList.innerHTML = '<p style="text-align:center;font-style:italic;color:#777;">No prompts in this category yet. Add one below!</p>';
-            return;
-        }
-        
-        filteredPrompts.forEach(prompt => {
-            const promptCard = document.createElement('div');
-            promptCard.className = 'prompt-card';
-            promptCard.dataset.id = prompt.id;
-            
-            const titleElement = document.createElement('div');
-            titleElement.className = 'prompt-title';
-            titleElement.textContent = prompt.title;
-            
-            // Add a larger, more prominent copy button at the top right
-            const quickCopyBtn = document.createElement('button');
-            quickCopyBtn.className = 'copy-btn';
-            quickCopyBtn.style.position = 'absolute';
-            quickCopyBtn.style.top = '10px';
-            quickCopyBtn.style.right = '10px';
-            quickCopyBtn.style.padding = '8px 12px';
-            quickCopyBtn.style.fontSize = '0.9rem';
-            quickCopyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
-            quickCopyBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                copyPrompt(prompt.content);
-            });
-            
-            const contentElement = document.createElement('div');
-            contentElement.className = 'prompt-content';
-            contentElement.textContent = prompt.content;
-            
-            const actionsElement = document.createElement('div');
-            actionsElement.className = 'prompt-actions';
-            
-            promptCard.appendChild(quickCopyBtn);
-            
-            // Only add edit and delete buttons for non-permanent prompts
-            if (!prompt.permanent) {
-                const editButton = document.createElement('button');
-                editButton.className = 'copy-btn edit-btn';
-                editButton.innerHTML = '<i class="fas fa-edit"></i> Edit';
-                editButton.addEventListener('click', () => editPrompt(prompt.id));
-                
-                const deleteButton = document.createElement('button');
-                deleteButton.className = 'copy-btn delete-btn';
-                deleteButton.innerHTML = '<i class="fas fa-trash"></i> Delete';
-                deleteButton.addEventListener('click', () => deletePrompt(prompt.id));
-                
-                actionsElement.appendChild(editButton);
-                actionsElement.appendChild(deleteButton);
-            }
-            
-            promptCard.appendChild(titleElement);
-            promptCard.appendChild(contentElement);
-            promptCard.appendChild(actionsElement);
-            
-            promptList.appendChild(promptCard);
-        });
-    }
-    
-    // Copy prompt to clipboard
-    function copyPrompt(content) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(content)
-                .then(() => showPopup('Prompt copied to clipboard!'))
-                .catch(err => console.error('Could not copy text: ', err));
-        } else {
-            // Fallback method
-            const textarea = document.createElement('textarea');
-            textarea.value = content;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showPopup('Prompt copied to clipboard!');
-            } catch (err) {
-                console.error('Could not copy text: ', err);
-                showPopup('Failed to copy to clipboard.');
-            }
-            document.body.removeChild(textarea);
-        }
-    }
-    
-    // Edit prompt
-    function editPrompt(id) {
-        const prompt = userPrompts.find(p => p.id === id);
-        if (!prompt) return;
-        
-        const titleInput = document.getElementById('prompt-title');
-        const contentInput = document.getElementById('prompt-content');
-        const categoryInput = document.getElementById('prompt-category');
-        
-        if (titleInput) titleInput.value = prompt.title;
-        if (contentInput) contentInput.value = prompt.content;
-        if (categoryInput) categoryInput.value = prompt.category;
-        
-        // Change save button to update mode
-        const saveButton = document.getElementById('save-prompt-btn');
-        if (saveButton) {
-            saveButton.innerHTML = '<i class="fas fa-save"></i> Update Prompt';
-            saveButton.dataset.editId = id;
-        }
-    }
-    
-    // Delete prompt
-    function deletePrompt(id) {
-        if (confirm('Are you sure you want to delete this prompt?')) {
-            userPrompts = userPrompts.filter(p => p.id !== id);
-            savePrompts();
-            const categorySelect = document.getElementById('category-select');
-            renderPrompts(categorySelect ? categorySelect.value : 'writing');
-        }
-    }
-    
-    // Save prompts to storage (using storage wrapper)
-    function savePrompts() {
-        storageHandler.setItem('userPrompts', JSON.stringify(userPrompts));
-    }
-    
-    // Save categories to storage (using storage wrapper)
-    function saveCategories() {
-        storageHandler.setItem('userCategories', JSON.stringify(userCategories));
-    }
-    
-    // Generate unique ID
-    function generateId() {
-        return 'prompt_' + Date.now() + Math.random().toString(36).substr(2, 9);
-    }
-    
-    // Show popup message
-    function showPopup(text, duration = 2000) {
-        const popup = document.createElement('div');
-        popup.classList.add('popup');
-        popup.textContent = text;
-        document.body.appendChild(popup);
-        
-        // For longer messages, adjust the width and add a close button
-        if (text.length > 50) {
-            popup.style.maxWidth = '80%';
-            popup.style.padding = '15px 30px';
-            
-            // Add close button for longer messages
-            const closeBtn = document.createElement('span');
-            closeBtn.innerHTML = '&times;';
-            closeBtn.style.position = 'absolute';
-            closeBtn.style.right = '10px';
-            closeBtn.style.top = '5px';
-            closeBtn.style.fontSize = '20px';
-            closeBtn.style.cursor = 'pointer';
-            closeBtn.onclick = () => document.body.removeChild(popup);
-            popup.appendChild(closeBtn);
-        }
-        
-        setTimeout(() => {
-            if (document.body.contains(popup)) {
-                document.body.removeChild(popup);
-            }
-        }, duration);
-    }
-    
-    /************* ENHANCED SPEECH-TO-TEXT CONVERTER LOGIC *************/
-    const startBtn = document.getElementById('start-btn');
-    const stopBtn = document.getElementById('stop-btn');
-    const pauseResumeBtn = document.getElementById('pause-resume-btn');
-    const saveBtn = document.getElementById('save-btn');
-    const pdfBtn = document.getElementById('pdf-btn');
-    const ttsBtn = document.getElementById('tts-btn');
-    const output = document.getElementById('output');
-    const timerDisplay = document.getElementById('timer');
-    const statusIndicator = document.getElementById('status-indicator');
-    const wordCountDisplay = document.getElementById('word-count');
-    const historyList = document.getElementById('history-list');
-    const clearHistoryBtn = document.getElementById('clear-history-btn');
-    const historySearch = document.getElementById('history-search');
-    const toggleThemeBtn = document.getElementById('toggle-theme-btn');
-    const mainHeading = document.getElementById('main-heading');
+  };
+})();
 
-    const languageSelect = document.getElementById('language-select');
-    const interimCheckbox = document.getElementById('interim-checkbox');
-    const continuousCheckbox = document.getElementById('continuous-checkbox');
-    const autoPunctuateCheckbox = document.getElementById('auto-punctuate');
+const KEYS = {
+  prompts:   "psa.prompts.v2",
+  history:   "psa.history.v2",
+  settings:  "psa.settings.v2"
+};
 
-    let timerInterval;
-    let startTime;
-    let speechBuffer = '';
-    let isPaused = false;
-    let currentLanguage = languageSelect ? languageSelect.value : 'en-US';
-    let useInterim = interimCheckbox ? interimCheckbox.checked : false;
-    let useContinuous = continuousCheckbox ? continuousCheckbox.checked : true;
-    let autoPunctuate = autoPunctuateCheckbox ? autoPunctuateCheckbox.checked : true;
-    let darkMode = false;
-    
-    // Function to explicitly request microphone permissions
-    function requestMicrophonePermission() {
-        return navigator.mediaDevices.getUserMedia({ audio: true })
-            .then(stream => {
-                // Stop the stream immediately, we just needed the permission
-                stream.getTracks().forEach(track => track.stop());
-                return true;
-            })
-            .catch(error => {
-                console.error('Microphone permission denied:', error);
-                showPopup('Microphone access denied. Please allow microphone access in your browser settings.', 5000);
-                if (output) {
-                    output.textContent = "⚠️ Microphone permission denied. Click the camera/microphone icon in your address bar and allow access, then try again.";
-                }
-                return false;
-            });
-    }
-    
-    function startTimer() {
-        startTime = new Date();
-        timerInterval = setInterval(() => {
-            const elapsedTime = new Date(new Date() - startTime);
-            const hours = String(elapsedTime.getUTCHours()).padStart(2, '0');
-            const minutes = String(elapsedTime.getUTCMinutes()).padStart(2, '0');
-            const seconds = String(elapsedTime.getUTCSeconds()).padStart(2, '0');
-            if (timerDisplay) {
-                timerDisplay.textContent = `${hours}:${minutes}:${seconds}`;
-            }
-        }, 1000);
-    }
+/* =========================================================
+   TOAST
+   ========================================================= */
+function toast(msg, kind = "default", duration = 2800) {
+  const c = document.getElementById("toast-container");
+  const t = document.createElement("div");
+  t.className = "toast" + (kind !== "default" ? " " + kind : "");
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), duration);
+}
 
-    function stopTimer() {
-        clearInterval(timerInterval);
-    }
+/* =========================================================
+   PROMPTS
+   ========================================================= */
+const DEFAULT_PROMPTS = [
+  {
+    id: "default-clarify",
+    title: "Clarify before answering",
+    content: "Before you begin the following task, ask exactly three clarifying questions which focus on scope, constraints, and success criteria. For each question, provide 3–5 predefined answer choices. Present them in this format: 1) [Question] A) … B) … C) …. Then, wait for my reply and accept shorthand codes such as B,C,A where the first letter is the answer for question 1, the second for question 2, and the third for question 3. Do not start the task until I select answers. After I reply, complete the task with a concise, structured output that includes: Assumptions you used, the task's solution, and next steps or options. Your task is:",
+    permanent: true
+  },
+  {
+    id: "default-enhance",
+    title: "Enhance academic writing",
+    content: "Enhance the following academic text by improving vocabulary, sentence structure, and scholarly tone. Make it more sophisticated, precise, and academically rigorous without changing the core meaning. Use British English, active voice, no semicolons, and an average sentence length of 16–20 words:",
+    permanent: true
+  },
+  {
+    id: "default-grammar",
+    title: "Fix grammar and style",
+    content: "Correct the following academic text. Fix all grammatical errors, improve awkward phrasing, ensure proper academic style, and maintain consistency in tense and voice. Use British English. List the major corrections you made at the end:",
+    permanent: true
+  },
+  {
+    id: "default-paraphrase",
+    title: "Four-version paraphrase",
+    content: "Paraphrase the following academic text into four distinct versions (A, B, C, D) that differ in voice, sentence rhythm, and structural emphasis. Preserve every citation, statistic, and equation exactly. Use British English, no semicolons, active voice where possible, and an average sentence length of 16–20 words. Flag any reference that appears incomplete or missing:",
+    permanent: true
+  }
+];
 
-    function updateWordCount() {
-        if (!wordCountDisplay) return;
-        
-        const wordCount = speechBuffer.trim().split(/\s+/).filter(word => word).length;
-        wordCountDisplay.textContent = `Words: ${wordCount}`;
-    }
-    
-    function applyAutoPunctuation(text) {
-        if (!autoPunctuateCheckbox || !autoPunctuateCheckbox.checked) return text;
-        
-        // Basic sentence capitalization
-        text = text.replace(/(?:^|[.!?]\s+)([a-z])/g, (m, p1) => {
-            return m.replace(p1, p1.toUpperCase());
-        });
-        
-        // Add periods at natural pauses if missing
-        text = text.replace(/\b(okay|well|so|anyway|now|then|um|uh)\s+(?=[A-Z])/gi, (m) => {
-            return m.trim() + '. ';
-        });
-        
-        return text;
-    }
+let prompts = Store.get(KEYS.prompts, null);
+if (!prompts || !Array.isArray(prompts) || prompts.length === 0) {
+  prompts = [...DEFAULT_PROMPTS];
+  Store.set(KEYS.prompts, prompts);
+}
 
-    // Check browser support for Speech Recognition API
-    function checkSpeechRecognitionSupport() {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {
-            showPopup("Speech Recognition is not supported in this browser. Please use Chrome, Edge, or Safari for full functionality.", 5000);
-            if (startBtn) {
-                startBtn.disabled = true;
-                startBtn.title = "Not supported in this browser";
-            }
-            if (output) {
-                output.textContent = "⚠️ Speech Recognition is not supported in this browser. For full functionality, try Chrome, Edge, or Safari.";
-            }
-            return false;
-        }
-        return true;
-    }
+const $list = document.getElementById("prompt-list");
+const $count = document.getElementById("prompt-count");
+const $search = document.getElementById("prompt-search");
+const $titleInput = document.getElementById("prompt-title-input");
+const $contentInput = document.getElementById("prompt-content-input");
+const $saveBtn = document.getElementById("save-prompt-btn");
+const $cancelBtn = document.getElementById("cancel-edit-btn");
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition;
+let editingId = null;
 
-    if (SpeechRecognition) {
-        recognition = new SpeechRecognition();
-        recognition.continuous = useContinuous;
-        recognition.interimResults = useInterim;
-        recognition.lang = currentLanguage;
+function uid() { return "p_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
-        recognition.onstart = function() {
-            statusIndicator.classList.add('active');
-            statusIndicator.textContent = "● Recording";
-            
-            if (!isPaused && output) {
-                speechBuffer = output.textContent;
-            }
-            startTimer();
-            
-            // Add a visual indicator that microphone is active
-            if (startBtn) {
-                startBtn.style.backgroundColor = "#c0392b"; // Red color to indicate recording
-                startBtn.innerHTML = '<i class="fas fa-microphone"></i> Recording...';
-            }
-        };
+function savePrompts() { Store.set(KEYS.prompts, prompts); }
 
-        recognition.onresult = function(event) {
-            if (!output) return;
-            
-            for (let i = event.resultIndex; i < event.results.length; ++i) {
-                let transcript = event.results[i][0].transcript;
-                
-                // Apply auto-punctuation if enabled
-                if (event.results[i].isFinal) {
-                    if (autoPunctuateCheckbox && autoPunctuateCheckbox.checked) {
-                        transcript = applyAutoPunctuation(transcript);
-                    }
-                    
-                    speechBuffer += transcript + ' ';
-                    output.textContent = speechBuffer;
-                    updateWordCount();
-                    
-                    // Auto-scroll to bottom
-                    output.scrollTop = output.scrollHeight;
-                } else if (useInterim) {
-                    let interimText = speechBuffer + transcript;
-                    output.textContent = interimText;
-                }
-            }
+function renderPrompts(filter = "") {
+  const q = filter.trim().toLowerCase();
+  const filtered = q
+    ? prompts.filter(p => p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q))
+    : prompts;
 
-            // Voice commands
-            const command = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
-            
-            if (command === 'start' || command === 'begin recording') {
-                startRecognition();
-            } else if (command === 'stop' || command === 'end recording') {
-                stopRecognition();
-            } else if (command === 'pause') {
-                pauseRecognition();
-            } else if (command === 'resume') {
-                resumeRecognition();
-            } else if (command === 'save') {
-                if (saveBtn) saveBtn.click();
-            } else if (command === 'clear') {
-                if (output) {
-                    output.textContent = '';
-                    speechBuffer = '';
-                    updateWordCount();
-                }
-            }
-        };
+  $count.textContent = `${prompts.length} prompt${prompts.length === 1 ? "" : "s"}`;
+  $list.innerHTML = "";
 
-        recognition.onerror = function(event) {
-            console.error('Speech recognition error:', event.error);
-            
-            let errorMessage = "";
-            
-            switch(event.error) {
-                case 'not-allowed':
-                case 'service-not-allowed':
-                    errorMessage = "Microphone access denied. Please allow microphone access in your browser settings.";
-                    break;
-                case 'aborted':
-                    errorMessage = "Speech recognition was aborted.";
-                    break;
-                case 'audio-capture':
-                    errorMessage = "No microphone was found or microphone is not working.";
-                    break;
-                case 'network':
-                    errorMessage = "Network error occurred. Please check your internet connection.";
-                    break;
-                case 'service-not-available':
-                    errorMessage = "Speech recognition service is not available. Please try again later.";
-                    break;
-                case 'bad-grammar':
-                    errorMessage = "Speech grammar error.";
-                    break;
-                case 'language-not-supported':
-                    errorMessage = "The selected language is not supported.";
-                    break;
-                default:
-                    errorMessage = "An error occurred with speech recognition: " + event.error;
-            }
-            
-            // Display error message to user
-            showPopup(errorMessage, 5000);
-            if (output) {
-                output.textContent += "\n\n⚠️ " + errorMessage;
-            }
-            
-            // Reset UI
-            if (statusIndicator) statusIndicator.classList.remove('active');
-            if (startBtn) {
-                startBtn.style.backgroundColor = "#3498db"; // Reset button color
-                startBtn.innerHTML = '<i class="fas fa-microphone"></i> Start';
-                startBtn.disabled = false;
-            }
-            if (stopBtn) stopBtn.disabled = true;
-        };
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = q ? "No matches. Try a different keyword." : "No prompts yet. Add one below.";
+    $list.appendChild(empty);
+    return;
+  }
 
-        recognition.onend = function() {
-            console.log("Speech recognition ended");
-            
-            // Reset UI elements
-            if (startBtn) {
-                startBtn.style.backgroundColor = "#3498db"; // Reset button color
-                startBtn.innerHTML = '<i class="fas fa-microphone"></i> Start';
-                startBtn.disabled = false;
-            }
-            
-            if (stopBtn && !stopBtn.disabled && !isPaused) {
-                if (useContinuous) {
-                    // Try to restart recognition if it ended unexpectedly
-                    console.log("Attempting to restart continuous recognition...");
-                    setTimeout(() => {
-                        try {
-                            recognition.start();
-                            if (statusIndicator) statusIndicator.textContent = "● Recording (restarted)";
-                        } catch (error) {
-                            console.error('Failed to restart recognition:', error);
-                            if (statusIndicator) statusIndicator.classList.remove('active');
-                            if (stopBtn) stopBtn.disabled = true;
-                        }
-                    }, 1000);
-                }
-            } else {
-                stopTimer();
-                
-                // Try to copy to clipboard
-                if (navigator.clipboard && navigator.clipboard.writeText && output) {
-                    navigator.clipboard.writeText(output.innerText)
-                        .then(() => showPopup('Text copied to clipboard!'))
-                        .catch(err => console.error('Could not copy text: ', err));
-                }
-                
-                if (speechBuffer.trim()) {
-                    addHistoryItem(speechBuffer.trim());
-                }
-                
-                if (statusIndicator) statusIndicator.classList.remove('active');
-            }
-        };
-    } else {
-        // No SpeechRecognition support
-        console.error('Web Speech API is not supported in this browser.');
-        if (output) {
-            output.textContent = "Speech Recognition is not supported in this browser. For full functionality, try Chrome, Edge, or Safari.";
-        }
-    }
+  filtered.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "prompt-card";
+    card.setAttribute("role", "listitem");
 
-    function startRecognition() {
-        if (!recognition) {
-            if (output) {
-                output.textContent = "Speech Recognition is not supported in this browser. For full functionality, try Chrome, Edge, or Safari.";
-            }
-            return;
-        }
+    const title = document.createElement("div");
+    title.className = "pc-title";
+    title.textContent = p.title;
 
-        // Show status to user
-        if (statusIndicator) {
-            statusIndicator.classList.add('active');
-            statusIndicator.textContent = "● Requesting microphone access...";
-        }
-        if (output) {
-            output.textContent = "Initializing speech recognition...";
-        }
-        
-        requestMicrophonePermission().then(permissionGranted => {
-            if (!permissionGranted) {
-                if (statusIndicator) statusIndicator.classList.remove('active');
-                return;
-            }
-            
-            if (stopBtn) stopBtn.disabled = false;
-            if (startBtn) startBtn.disabled = true;
-            
-            if (!isPaused && output) {
-                output.textContent = '';
-                speechBuffer = '';
-            }
-            
-            // Configure recognition
-            recognition.lang = currentLanguage;
-            recognition.interimResults = useInterim;
-            recognition.continuous = useContinuous;
-            
-            try {
-                recognition.start();
-                if (pauseResumeBtn) pauseResumeBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
-                if (statusIndicator) statusIndicator.textContent = "● Recording";
-            } catch (error) {
-                console.error('Error starting recognition:', error);
-                if (output) {
-                    output.textContent = "Error starting Speech Recognition: " + error.message;
-                }
-                if (statusIndicator) statusIndicator.classList.remove('active');
-                if (stopBtn) stopBtn.disabled = true;
-                if (startBtn) startBtn.disabled = false;
-            }
-        });
-    }
+    const content = document.createElement("div");
+    content.className = "pc-content";
+    content.textContent = p.content;
+    content.title = "Click to expand";
+    content.addEventListener("click", () => content.classList.toggle("expanded"));
 
-    function stopRecognition() {
-        if (!recognition) return;
-        
-        if (stopBtn) stopBtn.disabled = true;
-        if (startBtn) startBtn.disabled = false;
-        isPaused = false;
-        
-        try {
-            recognition.stop();
-        } catch (error) {
-            console.error('Error stopping recognition:', error);
-        }
-        
-        if (startBtn) {
-            startBtn.style.backgroundColor = "#3498db"; // Reset button color
-            startBtn.innerHTML = '<i class="fas fa-microphone"></i> Start';
-        }
-        if (statusIndicator) statusIndicator.classList.remove('active');
-    }
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "btn btn-accent btn-xs pc-copy";
+    copyBtn.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i> Copy';
+    copyBtn.setAttribute("aria-label", `Copy prompt: ${p.title}`);
+    copyBtn.addEventListener("click", () => copyToClipboard(p.content, "Prompt copied"));
 
-    function pauseRecognition() {
-        if (!recognition) return;
-        try {
-            recognition.stop();
-        } catch (error) {
-            console.error('Error pausing recognition:', error);
-        }
-        isPaused = true;
-        if (pauseResumeBtn) pauseResumeBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
-        if (statusIndicator) statusIndicator.classList.remove('active');
-    }
+    const actions = document.createElement("div");
+    actions.className = "pc-actions";
 
-    function resumeRecognition() {
-        if (!recognition) return;
-        try {
-            recognition.start();
-        } catch (error) {
-            console.error('Error resuming recognition:', error);
-            showPopup("Error resuming speech recognition. Please try stopping and starting again.", 3000);
-        }
-        isPaused = false;
-        if (pauseResumeBtn) pauseResumeBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
-        if (statusIndicator) {
-            statusIndicator.classList.add('active');
-            statusIndicator.textContent = "● Recording";
-        }
-    }
-
-    function copyToClipboard(text, message) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => {
-                showPopup(message);
-            }).catch(err => {
-                console.error('Could not copy text: ', err);
-                showPopup('Failed to copy to clipboard.');
-            });
-        } else {
-            // Fallback method
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showPopup(message);
-            } catch (err) {
-                console.error('Could not copy text: ', err);
-                showPopup('Failed to copy to clipboard.');
-            }
-            document.body.removeChild(textarea);
-        }
-    }
-
-    // Load history from storage (using storage wrapper)
-    let historyData = JSON.parse(storageHandler.getItem('transcriptionHistory')) || [];
-    renderHistoryItems(historyData);
-
-    function addHistoryItem(text) {
-        if (!text) return;
-        historyData.push(text);
-        storageHandler.setItem('transcriptionHistory', JSON.stringify(historyData));
-        renderHistoryItems(historyData);
-    }
-
-    function renderHistoryItems(data) {
-        if (!historyList) return;
-        
-        historyList.innerHTML = '';
-        if (data.length === 0) {
-            historyList.innerHTML = '<li style="text-align:center; font-style:italic; background:none; box-shadow:none;">No history items yet</li>';
-            return;
-        }
-        
-        data.forEach((item, index) => {
-            const historyItem = document.createElement('li');
-            historyItem.textContent = item.length > 100 ? item.substring(0, 100) + '...' : item;
-            
-            const copyButton = document.createElement('button');
-            copyButton.innerHTML = '<i class="fas fa-copy"></i> Copy';
-            copyButton.addEventListener('click', () => {
-                copyToClipboard(item, 'History item copied!');
-            });
-
-            const useButton = document.createElement('button');
-            useButton.innerHTML = '<i class="fas fa-file-import"></i> Use';
-            useButton.addEventListener('click', () => {
-                if (output) {
-                    output.textContent = item;
-                    speechBuffer = item;
-                    updateWordCount();
-                    showPopup('History item loaded');
-                }
-            });
-
-            const deleteButton = document.createElement('button');
-            deleteButton.innerHTML = '<i class="fas fa-trash"></i>';
-            deleteButton.style.backgroundColor = 'transparent';
-            deleteButton.addEventListener('click', () => {
-                historyData.splice(index, 1);
-                storageHandler.setItem('transcriptionHistory', JSON.stringify(historyData));
-                renderHistoryItems(historyData);
-            });
-
-            historyItem.appendChild(document.createElement('br'));
-            const buttonContainer = document.createElement('div');
-            buttonContainer.style.display = 'flex';
-            buttonContainer.style.gap = '5px';
-            buttonContainer.style.marginTop = '8px';
-            buttonContainer.appendChild(copyButton);
-            buttonContainer.appendChild(useButton);
-            buttonContainer.appendChild(deleteButton);
-            historyItem.appendChild(buttonContainer);
-            historyList.appendChild(historyItem);
-        });
-    }
-
-    // Add event listeners once DOM is fully loaded
-    document.addEventListener('DOMContentLoaded', () => {
-        // First check if Speech Recognition is supported
-        checkSpeechRecognitionSupport();
-
-        // Initialize prompts
-        renderPrompts('writing');
-        
-        // Toggle quick guide
-        const toggleGuideElement = document.getElementById('toggle-guide');
-        if (toggleGuideElement) {
-            toggleGuideElement.addEventListener('click', () => {
-                const guideContent = document.getElementById('guide-content');
-                if (guideContent) {
-                    guideContent.style.display = guideContent.style.display === 'none' ? 'block' : 'none';
-                }
-            });
-        }
-        
-        // Add event listeners for prompt functionality
-        const savePromptBtn = document.getElementById('save-prompt-btn');
-        if (savePromptBtn) {
-            savePromptBtn.addEventListener('click', function() {
-                const titleInput = document.getElementById('prompt-title');
-                const contentInput = document.getElementById('prompt-content');
-                const categoryInput = document.getElementById('prompt-category');
-                
-                if (!titleInput || !contentInput) return;
-                
-                const title = titleInput.value.trim();
-                const content = contentInput.value.trim();
-                const category = categoryInput ? categoryInput.value : 'writing';
-                
-                if (!title || !content) {
-                    showPopup('Please fill in both title and content');
-                    return;
-                }
-                
-                // Check if we're editing or adding
-                const editId = this.dataset.editId;
-                
-                if (editId) {
-                    // Update existing prompt
-                    const promptIndex = userPrompts.findIndex(p => p.id === editId);
-                    if (promptIndex !== -1) {
-                        userPrompts[promptIndex].title = title;
-                        userPrompts[promptIndex].content = content;
-                        userPrompts[promptIndex].category = category;
-                    }
-                    
-                    // Reset button
-                    this.innerHTML = '<i class="fas fa-save"></i> Save Prompt';
-                    delete this.dataset.editId;
-                } else {
-                    // Add new prompt
-                    userPrompts.push({
-                        id: generateId(),
-                        title,
-                        content,
-                        category,
-                        permanent: false
-                    });
-                }
-                
-                // Save and render
-                savePrompts();
-                const categorySelect = document.getElementById('category-select');
-                renderPrompts(categorySelect ? categorySelect.value : 'writing');
-                
-                // Clear form
-                if (titleInput) titleInput.value = '';
-                if (contentInput) contentInput.value = '';
-                
-                showPopup('Prompt saved successfully!');
-            });
-        }
-        
-        // Add button events for speech recognition
-        if (startBtn) startBtn.addEventListener('click', startRecognition);
-        if (stopBtn) stopBtn.addEventListener('click', stopRecognition);
-
-        if (pauseResumeBtn) {
-            pauseResumeBtn.addEventListener('click', () => {
-                if (isPaused) {
-                    resumeRecognition();
-                } else {
-                    pauseRecognition();
-                }
-            });
-        }
-
-        if (saveBtn) {
-            saveBtn.addEventListener('click', () => {
-                if (!output) return;
-                
-                const blob = new Blob([output.innerText], { type: 'text/plain' });
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = 'transcription.txt';
-                link.click();
-                showPopup('Saved as text file');
-            });
-        }
-
-        if (pdfBtn) {
-            pdfBtn.addEventListener('click', () => {
-                if (!output) return;
-                
-                try {
-                    const { jsPDF } = window.jspdf;
-                    const doc = new jsPDF();
-                    const text = output.innerText;
-                    const lines = doc.splitTextToSize(text, 180);
-                    doc.text(lines, 10, 10);
-                    doc.save('transcription.pdf');
-                    showPopup('Saved as PDF');
-                } catch (error) {
-                    console.error('Error generating PDF:', error);
-                    showPopup('Error generating PDF. Make sure the jsPDF library is loaded correctly.');
-                }
-            });
-        }
-
-        if (ttsBtn) {
-            ttsBtn.addEventListener('click', () => {
-                if (!output) return;
-                
-                if ('speechSynthesis' in window) {
-                    const utterance = new SpeechSynthesisUtterance(output.innerText);
-                    speechSynthesis.speak(utterance);
-                    showPopup('Playing audio...');
-                } else {
-                    showPopup('Text-to-speech is not supported in this browser.');
-                }
-            });
-        }
-
-        if (toggleThemeBtn) {
-            toggleThemeBtn.addEventListener('click', () => {
-                darkMode = !darkMode;
-                if (darkMode) {
-                    document.body.classList.add('dark-mode');
-                    toggleThemeBtn.innerHTML = '<i class="fas fa-sun"></i>';
-                } else {
-                    document.body.classList.remove('dark-mode');
-                    toggleThemeBtn.innerHTML = '<i class="fas fa-moon"></i>';
-                }
-            });
-        }
-        
-        if (clearHistoryBtn) {
-            clearHistoryBtn.addEventListener('click', () => {
-                if (confirm('Are you sure you want to clear all history items?')) {
-                    historyData = [];
-                    storageHandler.setItem('transcriptionHistory', JSON.stringify(historyData));
-                    renderHistoryItems(historyData);
-                    showPopup('History cleared');
-                }
-            });
-        }
-
-        if (historySearch) {
-            historySearch.addEventListener('input', () => {
-                const searchTerm = historySearch.value.toLowerCase();
-                const filtered = historyData.filter(item => item.toLowerCase().includes(searchTerm));
-                renderHistoryItems(filtered);
-            });
-        }
-
-        // Update settings on change
-        if (languageSelect) {
-            languageSelect.addEventListener('change', () => {
-                currentLanguage = languageSelect.value;
-            });
-        }
-        
-        if (interimCheckbox) {
-            interimCheckbox.addEventListener('change', () => {
-                useInterim = interimCheckbox.checked;
-            });
-        }
-        
-        if (continuousCheckbox) {
-            continuousCheckbox.addEventListener('change', () => {
-                useContinuous = continuousCheckbox.checked;
-            });
-        }
-        
-        if (autoPunctuateCheckbox) {
-            autoPunctuateCheckbox.addEventListener('change', () => {
-                autoPunctuate = autoPunctuateCheckbox.checked;
-            });
-        }
-        
-        // Add keyboard shortcuts
-        document.addEventListener('keydown', function(e) {
-            // Ctrl+B to start/stop recording
-            if (e.ctrlKey && e.key === 'b') {
-                e.preventDefault();
-                if (stopBtn && stopBtn.disabled) {
-                    startRecognition();
-                } else {
-                    stopRecognition();
-                }
-            }
-            // Ctrl+P to pause/resume
-            if (e.ctrlKey && e.key === 'p') {
-                e.preventDefault();
-                if (isPaused) {
-                    resumeRecognition();
-                } else {
-                    pauseRecognition();
-                }
-            }
-            // Ctrl+S to save text
-            if (e.ctrlKey && e.key === 's') {
-                e.preventDefault();
-                if (saveBtn) saveBtn.click();
-            }
-        });
+    const sendBtn = document.createElement("button");
+    sendBtn.className = "btn btn-ghost btn-xs";
+    sendBtn.innerHTML = '<i class="fas fa-paper-plane" aria-hidden="true"></i> Send';
+    sendBtn.title = "Combine this prompt with the current transcript and open in Claude";
+    sendBtn.setAttribute("aria-label", `Send prompt to Claude: ${p.title}`);
+    sendBtn.addEventListener("click", () => {
+      if (sendToClaude(p.id)) revealStcWithPrompt(p.id);
     });
-    </script>
+    actions.appendChild(sendBtn);
+
+    if (!p.permanent) {
+      const editBtn = document.createElement("button");
+      editBtn.className = "btn btn-ghost btn-xs";
+      editBtn.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i> Edit';
+      editBtn.addEventListener("click", () => startEdit(p.id));
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn btn-ghost btn-xs";
+      delBtn.style.color = "var(--danger)";
+      delBtn.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i> Delete';
+      delBtn.addEventListener("click", () => deletePrompt(p.id));
+
+      actions.append(editBtn, delBtn);
+    } else {
+      const badge = document.createElement("span");
+      badge.style.cssText = "font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-left: auto;";
+      badge.textContent = "Built-in";
+      actions.appendChild(badge);
+    }
+
+    card.append(copyBtn, title, content, actions);
+    $list.appendChild(card);
+  });
+}
+
+function startEdit(id) {
+  const p = prompts.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  $titleInput.value = p.title;
+  $contentInput.value = p.content;
+  $saveBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Update prompt';
+  $cancelBtn.style.display = "inline-flex";
+  document.getElementById("add-prompt-form").scrollIntoView({ behavior: "smooth", block: "center" });
+  $titleInput.focus();
+}
+
+function resetForm() {
+  editingId = null;
+  $titleInput.value = "";
+  $contentInput.value = "";
+  $saveBtn.innerHTML = '<i class="fas fa-save" aria-hidden="true"></i> Save prompt';
+  $cancelBtn.style.display = "none";
+}
+
+function deletePrompt(id) {
+  const p = prompts.find(x => x.id === id);
+  if (!p || p.permanent) return;
+  if (!confirm(`Delete "${p.title}"?`)) return;
+  prompts = prompts.filter(x => x.id !== id);
+  savePrompts();
+  renderPrompts($search.value);
+  toast("Prompt deleted");
+}
+
+$saveBtn.addEventListener("click", () => {
+  const title = $titleInput.value.trim();
+  const content = $contentInput.value.trim();
+  if (!title || !content) { toast("Title and content are required", "error"); return; }
+
+  if (editingId) {
+    const idx = prompts.findIndex(p => p.id === editingId);
+    if (idx !== -1 && !prompts[idx].permanent) {
+      prompts[idx].title = title;
+      prompts[idx].content = content;
+      toast("Prompt updated", "success");
+    }
+  } else {
+    prompts.push({ id: uid(), title, content, permanent: false });
+    toast("Prompt added", "success");
+  }
+  savePrompts();
+  resetForm();
+  renderPrompts($search.value);
+});
+
+$cancelBtn.addEventListener("click", resetForm);
+$search.addEventListener("input", () => renderPrompts($search.value));
+
+/* Export / import prompts */
+document.getElementById("export-btn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(prompts, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `prompts-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Prompts exported", "success");
+});
+
+document.getElementById("import-btn").addEventListener("click", () => {
+  document.getElementById("import-file").click();
+});
+
+document.getElementById("import-file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const parsed = JSON.parse(evt.target.result);
+      if (!Array.isArray(parsed)) throw new Error("Not an array");
+      const incoming = parsed.filter(p => p && typeof p.title === "string" && typeof p.content === "string");
+      if (incoming.length === 0) throw new Error("No valid prompts");
+      // Merge: keep existing IDs, append new ones, never overwrite built-ins
+      const existingIds = new Set(prompts.map(p => p.id));
+      incoming.forEach(p => {
+        if (!existingIds.has(p.id)) prompts.push({ id: p.id || uid(), title: p.title, content: p.content, permanent: false });
+      });
+      savePrompts();
+      renderPrompts($search.value);
+      toast(`Imported ${incoming.length} prompts`, "success");
+    } catch (err) {
+      toast("Invalid JSON file", "error");
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+renderPrompts();
+
+/* =========================================================
+   SETTINGS — persisted
+   ========================================================= */
+const defaultSettings = {
+  theme: "light",
+  language: "en-GB",
+  interim: false,
+  continuous: true,
+  autopunctuate: true,
+  voiceCommands: false,
+  ttsVoice: "",
+  ttsRate: 1.0
+};
+let settings = Object.assign({}, defaultSettings, Store.get(KEYS.settings, {}));
+function saveSettings() { Store.set(KEYS.settings, settings); }
+
+/* Apply theme */
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", settings.theme);
+  const icon = document.querySelector("#toggle-theme-btn i");
+  if (icon) icon.className = settings.theme === "dark" ? "fas fa-sun" : "fas fa-moon";
+}
+applyTheme();
+
+document.getElementById("toggle-theme-btn").addEventListener("click", () => {
+  settings.theme = settings.theme === "dark" ? "light" : "dark";
+  saveSettings();
+  applyTheme();
+});
+
+/* Apply RTL for Arabic */
+function applyDirection() {
+  document.body.setAttribute("dir", settings.language === "ar-SA" ? "rtl" : "ltr");
+}
+
+/* Bind setting controls */
+const $lang = document.getElementById("language-select");
+const $interim = document.getElementById("interim-checkbox");
+const $continuous = document.getElementById("continuous-checkbox");
+const $autopunc = document.getElementById("autopunctuate-checkbox");
+const $voiceCmd = document.getElementById("voice-commands-checkbox");
+
+$lang.value = settings.language;
+$interim.checked = settings.interim;
+$continuous.checked = settings.continuous;
+$autopunc.checked = settings.autopunctuate;
+$voiceCmd.checked = settings.voiceCommands;
+applyDirection();
+
+$lang.addEventListener("change", () => {
+  settings.language = $lang.value;
+  if (recognition) recognition.lang = settings.language;
+  saveSettings();
+  applyDirection();
+});
+$interim.addEventListener("change", () => {
+  settings.interim = $interim.checked;
+  if (recognition) recognition.interimResults = settings.interim;
+  saveSettings();
+});
+$continuous.addEventListener("change", () => {
+  settings.continuous = $continuous.checked;
+  if (recognition) recognition.continuous = settings.continuous;
+  saveSettings();
+});
+$autopunc.addEventListener("change", () => {
+  settings.autopunctuate = $autopunc.checked;
+  saveSettings();
+});
+$voiceCmd.addEventListener("change", () => {
+  settings.voiceCommands = $voiceCmd.checked;
+  saveSettings();
+});
+
+/* =========================================================
+   CLIPBOARD HELPER
+   ========================================================= */
+async function copyToClipboard(text, successMsg = "Copied") {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(successMsg, "success");
+  } catch (_) {
+    // Fallback for non-secure contexts
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast(successMsg, "success"); }
+    catch (_) { toast("Copy failed", "error"); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* =========================================================
+   SPEECH RECOGNITION
+   ========================================================= */
+const $output = document.getElementById("output");
+const $startBtn = document.getElementById("start-btn");
+const $stopBtn = document.getElementById("stop-btn");
+const $pauseBtn = document.getElementById("pause-resume-btn");
+const $clearBtn = document.getElementById("clear-output-btn");
+const $timerText = document.getElementById("timer-text");
+const $status = document.getElementById("status-indicator");
+const $statusText = document.getElementById("status-text");
+const $wordCount = document.getElementById("word-count");
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isRecording = false;
+let isPaused = false;
+let userStopped = false;       // distinguishes user-initiated stop from auto-end
+let restartTimer = null;
+let restartAttempts = 0;
+const MAX_RESTARTS = 3;
+
+let timerInterval = null;
+let timerStart = 0;
+let timerOffset = 0;           // accumulated time across pauses
+
+let committedText = "";        // finalised text (no interim)
+let lastInterim = "";
+
+function updateMeta() {
+  const text = ($output.innerText || "").trim();
+  const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+  const chars = text.length;
+  const minutes = Math.max(1, Math.round(words / 200));
+  $wordCount.textContent = `${words} word${words === 1 ? "" : "s"} · ${chars} char${chars === 1 ? "" : "s"} · ~${minutes} min read`;
+  document.dispatchEvent(new CustomEvent("psa:transcript-changed"));
+}
+$output.addEventListener("input", updateMeta);
+
+function setStatus(text, active) {
+  $statusText.textContent = text;
+  $status.classList.toggle("active", !!active);
+}
+
+function startTimer() {
+  timerStart = Date.now();
+  timerInterval = setInterval(() => {
+    const elapsed = timerOffset + (Date.now() - timerStart);
+    const h = String(Math.floor(elapsed / 3600000)).padStart(2, "0");
+    const m = String(Math.floor((elapsed % 3600000) / 60000)).padStart(2, "0");
+    const s = String(Math.floor((elapsed % 60000) / 1000)).padStart(2, "0");
+    $timerText.textContent = `${h}:${m}:${s}`;
+  }, 250);
+}
+function pauseTimer() {
+  if (!timerInterval) return;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerOffset += Date.now() - timerStart;
+}
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerOffset = 0;
+  $timerText.textContent = "00:00:00";
+}
+
+/* Light auto-capitalisation (only sentence starts) */
+function autoCapitalise(text) {
+  if (!settings.autopunctuate) return text;
+  return text.replace(/(^|[.!?]\s+)([a-z\u00C0-\u024F])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+}
+
+/* Voice command detection — only triggered when prefixed by "command".
+   Returns true if the transcript was treated as a command. */
+function maybeHandleCommand(transcript) {
+  if (!settings.voiceCommands) return false;
+  const m = transcript.trim().toLowerCase().match(/^command[,:\s]+(stop|pause|resume|clear|save|start|begin)\b/);
+  if (!m) return false;
+  const cmd = m[1];
+  switch (cmd) {
+    case "stop":
+    case "end":     stopRecording(); break;
+    case "pause":   if (!isPaused) togglePause(); break;
+    case "resume":  if (isPaused) togglePause(); break;
+    case "start":
+    case "begin":   if (!isRecording) startRecording(); break;
+    case "clear":   $output.innerText = ""; committedText = ""; updateMeta(); break;
+    case "save":    document.getElementById("save-btn").click(); break;
+  }
+  toast(`Voice command: ${cmd}`);
+  return true;
+}
+
+function setupRecognition() {
+  if (!SpeechRecognition) return null;
+  const r = new SpeechRecognition();
+  r.continuous = settings.continuous;
+  r.interimResults = settings.interim;
+  r.lang = settings.language;
+
+  r.onstart = () => {
+    isRecording = true;
+    isPaused = false;
+    restartAttempts = 0;
+    $startBtn.disabled = true;
+    $stopBtn.disabled = false;
+    $pauseBtn.disabled = false;
+    $pauseBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pause';
+    setStatus("Recording", true);
+    if (!timerInterval) startTimer();
+    // Snapshot what's already in output; new text appends after it.
+    committedText = $output.innerText;
+  };
+
+  r.onresult = (event) => {
+    let interim = "";
+    let newFinal = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const result = event.results[i];
+      const text = result[0].transcript;
+      if (result.isFinal) {
+        // Check command first; if it's a command, don't transcribe it.
+        if (maybeHandleCommand(text)) continue;
+        newFinal += autoCapitalise(text);
+      } else {
+        interim += text;
+      }
+    }
+    if (newFinal) {
+      const sep = committedText && !/\s$/.test(committedText) ? " " : "";
+      committedText = (committedText + sep + newFinal.trim()).trim() + " ";
+    }
+    lastInterim = interim;
+    $output.innerText = committedText + (settings.interim ? lastInterim : "");
+    updateMeta();
+    $output.scrollTop = $output.scrollHeight;
+  };
+
+  r.onerror = (event) => {
+    const e = event.error;
+    const messages = {
+      "not-allowed":          "Microphone access denied. Allow it in browser settings.",
+      "service-not-allowed":  "Speech service not allowed by browser.",
+      "no-speech":            "No speech detected.",
+      "audio-capture":        "No microphone detected.",
+      "network":              "Network error. Check your connection.",
+      "aborted":              null,  // silent, user-initiated
+      "language-not-supported": "Selected language is not supported."
+    };
+    const msg = messages[e] !== undefined ? messages[e] : `Recognition error: ${e}`;
+    if (msg) toast(msg, "error");
+    if (e === "not-allowed" || e === "service-not-allowed" || e === "audio-capture") {
+      forceStop();
+    }
+  };
+
+  r.onend = () => {
+    // If the user stopped or paused, do nothing.
+    if (userStopped || isPaused) {
+      userStopped = false;
+      return;
+    }
+    // If continuous mode and still recording, attempt one restart, capped.
+    if (isRecording && settings.continuous && restartAttempts < MAX_RESTARTS) {
+      restartAttempts++;
+      restartTimer = setTimeout(() => {
+        try { recognition.start(); }
+        catch (_) { forceStop(); }
+      }, 400);
+    } else {
+      forceStop();
+    }
+  };
+
+  return r;
+}
+
+function startRecording() {
+  if (!SpeechRecognition) {
+    toast("Speech Recognition is not supported in this browser. Try Chrome, Edge, or Safari.", "error", 4500);
+    return;
+  }
+  if (!recognition) recognition = setupRecognition();
+  recognition.continuous = settings.continuous;
+  recognition.interimResults = settings.interim;
+  recognition.lang = settings.language;
+  userStopped = false;
+  try {
+    recognition.start();
+  } catch (err) {
+    // Most common: already started. Force a clean restart.
+    try { recognition.stop(); } catch (_) {}
+    setTimeout(() => { try { recognition.start(); } catch (_) { toast("Could not start recognition", "error"); } }, 200);
+  }
+}
+
+function stopRecording() {
+  userStopped = true;
+  if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+  if (recognition) { try { recognition.stop(); } catch (_) {} }
+  // Save into history
+  const finalText = ($output.innerText || "").trim();
+  if (finalText) addHistory(finalText);
+  forceStop();
+}
+
+function forceStop() {
+  isRecording = false;
+  isPaused = false;
+  $startBtn.disabled = false;
+  $stopBtn.disabled = true;
+  $pauseBtn.disabled = true;
+  $pauseBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pause';
+  setStatus("Recording", false);
+  pauseTimer();
+  // Reset timer offset only on a clean stop
+  if (!isPaused) { /* leave time visible */ }
+}
+
+function togglePause() {
+  if (!isRecording) return;
+  if (isPaused) {
+    // Resume
+    isPaused = false;
+    $pauseBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pause';
+    setStatus("Recording", true);
+    startTimer();
+    try { recognition.start(); } catch (_) {}
+  } else {
+    // Pause
+    isPaused = true;
+    userStopped = true; // prevent auto-restart
+    $pauseBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> Resume';
+    setStatus("Paused", false);
+    pauseTimer();
+    try { recognition.stop(); } catch (_) {}
+    userStopped = false; // arm for resume
+  }
+}
+
+$startBtn.addEventListener("click", startRecording);
+$stopBtn.addEventListener("click", stopRecording);
+$pauseBtn.addEventListener("click", togglePause);
+$clearBtn.addEventListener("click", () => {
+  if (!$output.innerText) return;
+  if (confirm("Clear the transcript? This cannot be undone.")) {
+    $output.innerText = "";
+    committedText = "";
+    resetTimer();
+    updateMeta();
+  }
+});
+
+/* =========================================================
+   SAVE / COPY / PDF / TTS
+   ========================================================= */
+document.getElementById("save-btn").addEventListener("click", () => {
+  const text = $output.innerText.trim();
+  if (!text) { toast("Nothing to save", "error"); return; }
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `transcription-${new Date().toISOString().slice(0,19).replace(/[:T]/g,"-")}.txt`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Saved as TXT", "success");
+});
+
+document.getElementById("copy-output-btn").addEventListener("click", () => {
+  const text = $output.innerText.trim();
+  if (!text) { toast("Nothing to copy", "error"); return; }
+  copyToClipboard(text, "Transcript copied");
+});
+
+document.getElementById("pdf-btn").addEventListener("click", () => {
+  const text = $output.innerText.trim();
+  if (!text) { toast("Nothing to export", "error"); return; }
+  if (!window.jspdf) { toast("PDF library still loading — try again", "error"); return; }
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 50;
+    const maxWidth = pageWidth - margin * 2;
+    const lineHeight = 16;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    const lines = doc.splitTextToSize(text, maxWidth);
+    let y = margin;
+    lines.forEach(line => {
+      if (y + lineHeight > pageHeight - margin) {
+        doc.addPage();
+        y = margin;
+      }
+      doc.text(line, margin, y);
+      y += lineHeight;
+    });
+    doc.save(`transcription-${new Date().toISOString().slice(0,10)}.pdf`);
+    toast("Saved as PDF", "success");
+  } catch (err) {
+    console.error(err);
+    toast("PDF export failed", "error");
+  }
+});
+
+/* TTS — populate voices, support stop */
+const $ttsBtn = document.getElementById("tts-btn");
+const $ttsStopBtn = document.getElementById("tts-stop-btn");
+const $ttsVoice = document.getElementById("tts-voice-select");
+const $ttsRate = document.getElementById("tts-rate");
+const $ttsRateVal = document.getElementById("tts-rate-val");
+
+function populateVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices();
+  $ttsVoice.innerHTML = '<option value="">System default</option>';
+  voices.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v.name;
+    opt.textContent = `${v.name} (${v.lang})`;
+    if (v.name === settings.ttsVoice) opt.selected = true;
+    $ttsVoice.appendChild(opt);
+  });
+}
+if ("speechSynthesis" in window) {
+  populateVoices();
+  speechSynthesis.onvoiceschanged = populateVoices;
+}
+
+$ttsVoice.addEventListener("change", () => {
+  settings.ttsVoice = $ttsVoice.value;
+  saveSettings();
+});
+$ttsRate.value = settings.ttsRate;
+$ttsRateVal.textContent = `${Number(settings.ttsRate).toFixed(1)}×`;
+$ttsRate.addEventListener("input", () => {
+  settings.ttsRate = parseFloat($ttsRate.value);
+  $ttsRateVal.textContent = `${settings.ttsRate.toFixed(1)}×`;
+  saveSettings();
+});
+
+$ttsBtn.addEventListener("click", () => {
+  if (!("speechSynthesis" in window)) { toast("TTS not supported here", "error"); return; }
+  const text = $output.innerText.trim();
+  if (!text) { toast("Nothing to read", "error"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = settings.ttsRate;
+  u.lang = settings.language;
+  if (settings.ttsVoice) {
+    const v = speechSynthesis.getVoices().find(x => x.name === settings.ttsVoice);
+    if (v) u.voice = v;
+  }
+  u.onstart = () => { $ttsBtn.disabled = true; $ttsStopBtn.disabled = false; };
+  u.onend = u.onerror = () => { $ttsBtn.disabled = false; $ttsStopBtn.disabled = true; };
+  speechSynthesis.speak(u);
+});
+
+$ttsStopBtn.addEventListener("click", () => {
+  speechSynthesis.cancel();
+  $ttsBtn.disabled = false;
+  $ttsStopBtn.disabled = true;
+});
+
+/* =========================================================
+   HISTORY
+   ========================================================= */
+const HISTORY_MAX = 50;
+let history = Store.get(KEYS.history, []);
+const $historyList = document.getElementById("history-list");
+const $historySearch = document.getElementById("history-search");
+
+function saveHistory() { Store.set(KEYS.history, history); }
+
+function addHistory(text) {
+  history.unshift({ text, ts: Date.now() });
+  if (history.length > HISTORY_MAX) history = history.slice(0, HISTORY_MAX);
+  saveHistory();
+  renderHistory();
+}
+
+function formatTimestamp(ts) {
+  const d = new Date(ts);
+  return d.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" });
+}
+
+function renderHistory(filter = "") {
+  $historyList.innerHTML = "";
+  const q = filter.trim().toLowerCase();
+  const items = q ? history.filter(h => h.text.toLowerCase().includes(q)) : history;
+  if (items.length === 0) {
+    const li = document.createElement("li");
+    li.className = "empty-state";
+    li.textContent = q ? "No history matches." : "Transcription history will appear here.";
+    $historyList.appendChild(li);
+    return;
+  }
+  items.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = "history-item";
+    li.setAttribute("role", "listitem");
+
+    const meta = document.createElement("div");
+    meta.className = "hi-meta";
+    const words = item.text.trim().split(/\s+/).filter(Boolean).length;
+    meta.textContent = `${formatTimestamp(item.ts)} · ${words} words`;
+
+    const body = document.createElement("div");
+    body.textContent = item.text.length > 200 ? item.text.slice(0, 200) + "…" : item.text;
+
+    const actions = document.createElement("div");
+    actions.className = "hi-actions";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "btn btn-ghost btn-xs";
+    copyBtn.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i> Copy';
+    copyBtn.addEventListener("click", () => copyToClipboard(item.text, "Copied"));
+
+    const useBtn = document.createElement("button");
+    useBtn.className = "btn btn-ghost btn-xs";
+    useBtn.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i> Load';
+    useBtn.addEventListener("click", () => {
+      $output.innerText = item.text;
+      committedText = item.text;
+      updateMeta();
+      toast("Loaded into editor");
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn btn-ghost btn-xs";
+    delBtn.style.color = "var(--danger)";
+    delBtn.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i>';
+    delBtn.setAttribute("aria-label", "Delete history item");
+    delBtn.addEventListener("click", () => {
+      // Find the real index in the unfiltered array
+      const realIdx = history.findIndex(h => h.ts === item.ts && h.text === item.text);
+      if (realIdx !== -1) {
+        history.splice(realIdx, 1);
+        saveHistory();
+        renderHistory($historySearch.value);
+      }
+    });
+
+    actions.append(copyBtn, useBtn, delBtn);
+    li.append(meta, body, actions);
+    $historyList.appendChild(li);
+  });
+}
+
+$historySearch.addEventListener("input", () => renderHistory($historySearch.value));
+
+document.getElementById("clear-history-btn").addEventListener("click", () => {
+  if (history.length === 0) { toast("History is already empty"); return; }
+  if (confirm("Clear all transcription history?")) {
+    history = [];
+    saveHistory();
+    renderHistory();
+    toast("History cleared");
+  }
+});
+
+renderHistory();
+updateMeta();
+
+/* =========================================================
+   SEND TO CLAUDE
+   ========================================================= */
+const STC_LIMIT = 14000; // claude:// q-parameter cap
+const $stcSection = document.getElementById("stc-section");
+const $stcToggle = document.getElementById("stc-toggle");
+const $stcBody = document.getElementById("stc-body");
+const $stcPromptSelect = document.getElementById("stc-prompt-select");
+const $stcPreview = document.getElementById("stc-preview");
+const $stcCharCount = document.getElementById("stc-charcount");
+const $stcOpenBtn = document.getElementById("stc-open-btn");
+const $stcCopyBtn = document.getElementById("stc-copy-btn");
+
+function buildCombinedText() {
+  const promptId = $stcPromptSelect.value;
+  const prompt = prompts.find(p => p.id === promptId);
+  const transcript = ($output.innerText || "").trim();
+  if (prompt && transcript) return `${prompt.content}\n\n---\n\n${transcript}`;
+  if (prompt) return prompt.content;
+  return transcript;
+}
+
+function updateStcPreview() {
+  const combined = buildCombinedText();
+  $stcPreview.textContent = combined;
+  const n = combined.length;
+  $stcCharCount.textContent = `${n.toLocaleString()} / ${STC_LIMIT.toLocaleString()} chars`;
+  $stcCharCount.classList.remove("warn", "over");
+  if (n > STC_LIMIT) $stcCharCount.classList.add("over");
+  else if (n > STC_LIMIT * 0.85) $stcCharCount.classList.add("warn");
+
+  const empty = combined.trim().length === 0;
+  $stcOpenBtn.disabled = empty;
+  $stcCopyBtn.disabled = empty;
+}
+
+function populateStcPromptDropdown() {
+  const current = $stcPromptSelect.value;
+  $stcPromptSelect.innerHTML = '<option value="">— No prompt, transcript only —</option>';
+  prompts.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.title;
+    $stcPromptSelect.appendChild(opt);
+  });
+  // Preserve previous selection if it still exists
+  if (current && prompts.some(p => p.id === current)) $stcPromptSelect.value = current;
+  updateStcPreview();
+}
+
+$stcToggle.addEventListener("click", () => {
+  const open = $stcBody.classList.toggle("open");
+  $stcToggle.setAttribute("aria-expanded", String(open));
+  const span = $stcToggle.querySelector("span");
+  const icon = $stcToggle.querySelector("i");
+  if (span) span.textContent = open ? "Close" : "Open";
+  if (icon) icon.className = open ? "fas fa-chevron-up" : "fas fa-chevron-down";
+  if (open) updateStcPreview();
+});
+
+$stcPromptSelect.addEventListener("change", updateStcPreview);
+$output.addEventListener("input", updateStcPreview);
+document.addEventListener("psa:transcript-changed", updateStcPreview);
+
+$stcCopyBtn.addEventListener("click", () => {
+  const combined = buildCombinedText();
+  if (!combined.trim()) { toast("Nothing to copy", "error"); return; }
+  copyToClipboard(combined, "Copied combined text");
+});
+
+/* Reusable: send a given prompt + current transcript to Claude.
+   promptId may be empty (transcript only) or any valid prompt id.
+   Returns true if there was content to send. */
+function sendToClaude(promptId) {
+  const prompt = promptId ? prompts.find(p => p.id === promptId) : null;
+  const transcript = ($output.innerText || "").trim();
+  let combined;
+  if (prompt && transcript) combined = `${prompt.content}\n\n---\n\n${transcript}`;
+  else if (prompt)          combined = prompt.content;
+  else                      combined = transcript;
+
+  if (!combined.trim()) { toast("Nothing to send", "error"); return false; }
+
+  copyToClipboard(combined, "Copied · attempting to open Claude…");
+  const payload = combined.length > STC_LIMIT ? combined.slice(0, STC_LIMIT) : combined;
+  const url = `claude://claude.ai/new?q=${encodeURIComponent(payload)}`;
+
+  const iframe = document.createElement("iframe");
+  iframe.style.display = "none";
+  iframe.src = url;
+  document.body.appendChild(iframe);
+  setTimeout(() => iframe.remove(), 1500);
+
+  setTimeout(() => {
+    if (document.hasFocus()) {
+      toast("Claude Desktop not detected — text is in your clipboard, paste it into Claude manually.", "default", 4000);
+    }
+  }, 1800);
+  return true;
+}
+
+/* Open the STC panel and select a given prompt (for transparency
+   after a prompt-card Send click). */
+function revealStcWithPrompt(promptId) {
+  if (!$stcBody.classList.contains("open")) {
+    $stcBody.classList.add("open");
+    $stcToggle.setAttribute("aria-expanded", "true");
+    const span = $stcToggle.querySelector("span");
+    const icon = $stcToggle.querySelector("i");
+    if (span) span.textContent = "Close";
+    if (icon) icon.className = "fas fa-chevron-up";
+  }
+  if (promptId && $stcPromptSelect.querySelector(`option[value="${promptId}"]`)) {
+    $stcPromptSelect.value = promptId;
+  }
+  updateStcPreview();
+  $stcSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+$stcOpenBtn.addEventListener("click", () => {
+  sendToClaude($stcPromptSelect.value);
+});
+
+// Initial population and refresh hooks
+populateStcPromptDropdown();
+
+// Hook into existing prompt mutations: rebuild dropdown after any change
+const _origSavePrompts = savePrompts;
+savePrompts = function() { _origSavePrompts(); populateStcPromptDropdown(); };
+
+/* =========================================================
+   GUIDE TOGGLE
+   ========================================================= */
+const $guideToggle = document.getElementById("toggle-guide");
+const $guidePanel = document.getElementById("guide-panel");
+$guideToggle.addEventListener("click", () => {
+  const open = $guidePanel.classList.toggle("open");
+  $guideToggle.setAttribute("aria-expanded", String(open));
+});
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+   ========================================================= */
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const key = e.key.toLowerCase();
+  if (key === "b") {
+    e.preventDefault();
+    isRecording ? stopRecording() : startRecording();
+  } else if (key === "p") {
+    e.preventDefault();
+    togglePause();
+  } else if (key === "s") {
+    e.preventDefault();
+    document.getElementById("save-btn").click();
+  } else if (key === "d") {
+    e.preventDefault();
+    document.getElementById("toggle-theme-btn").click();
+  }
+});
+
+/* =========================================================
+   STARTUP CHECKS
+   ========================================================= */
+if (!SpeechRecognition) {
+  $startBtn.disabled = true;
+  $startBtn.title = "Speech Recognition not supported in this browser";
+  toast("Speech Recognition not supported. Try Chrome, Edge, or Safari.", "error", 4500);
+}
+if (!Store.available()) {
+  setTimeout(() => toast("Storage unavailable — settings won't persist this session", "error", 3500), 600);
+}
+</script>
 </body>
 </html>
-
